@@ -17,6 +17,7 @@
     "TileExplorer.Economy",
     "TileExplorer.Analytics",
     "TileExplorer.Backend",
+    "TileExplorer.Monetization",
     "Unity.InputSystem",
     "Unity.TextMeshPro",
     "UnityEngine.UI",

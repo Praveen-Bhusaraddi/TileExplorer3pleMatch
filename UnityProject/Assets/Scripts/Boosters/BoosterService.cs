@@ -17,6 +17,11 @@ namespace TileExplorer.Boosters
             ITileAccessibilityService accessibility,
             Stack<int> undoStack,
             int? targetBoardInstanceId = null);
+        HammerResult TryClearTrayTrioForContinue(
+            BoardModel board,
+            TrayModel tray,
+            ITileAccessibilityService accessibility,
+            Stack<int> undoStack);
     }
 
     /// <summary>
@@ -215,7 +220,61 @@ namespace TileExplorer.Boosters
 
             removedFromBoard.Add(targetTile.InstanceId);
 
-            int partnersNeeded = 2;
+            RemovePartnersToCompleteTrio(
+                board,
+                tray,
+                accessibility,
+                targetType,
+                partnersNeeded: 2,
+                removedFromBoard,
+                removedFromTray);
+
+            RemoveIdsFromUndoStack(undoStack, removedFromTray);
+            return new HammerResult(true, targetType, removedFromBoard, removedFromTray);
+        }
+
+        public HammerResult TryClearTrayTrioForContinue(
+            BoardModel board,
+            TrayModel tray,
+            ITileAccessibilityService accessibility,
+            Stack<int> undoStack)
+        {
+            if (board == null || tray == null || accessibility == null || tray.Count == 0)
+            {
+                return HammerResult.Failed;
+            }
+
+            TileTypeId targetType = tray.Entries[0].TypeId;
+            var removedFromBoard = new List<int>(3);
+            var removedFromTray = new List<int>(3);
+
+            RemovePartnersToCompleteTrio(
+                board,
+                tray,
+                accessibility,
+                targetType,
+                partnersNeeded: 3,
+                removedFromBoard,
+                removedFromTray);
+
+            if (removedFromTray.Count == 0)
+            {
+                return HammerResult.Failed;
+            }
+
+            RemoveIdsFromUndoStack(undoStack, removedFromTray);
+            return new HammerResult(true, targetType, removedFromBoard, removedFromTray);
+        }
+
+        private void RemovePartnersToCompleteTrio(
+            BoardModel board,
+            TrayModel tray,
+            ITileAccessibilityService accessibility,
+            TileTypeId targetType,
+            int partnersNeeded,
+            List<int> removedFromBoard,
+            List<int> removedFromTray)
+        {
             while (partnersNeeded > 0 && tray.RemoveFirstOfType(targetType, out TrayEntry trayPartner))
             {
                 removedFromTray.Add(trayPartner.InstanceId);
@@ -249,9 +308,6 @@ namespace TileExplorer.Boosters
                     }
                 }
             }
-
-            RemoveIdsFromUndoStack(undoStack, removedFromTray);
-            return new HammerResult(true, targetType, removedFromBoard, removedFromTray);
         }
 
         private BoardTileState ResolveHammerTarget(

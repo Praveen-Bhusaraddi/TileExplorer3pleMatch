@@ -64,8 +64,33 @@ namespace TileExplorer.Editor
                 options = BuildOptions.Development
             };
 
-            Debug.Log($"[MilestoneOneBuild] Starting Android APK build -> {fullOutputPath}");
-            BuildReport report = BuildPipeline.BuildPlayer(options);
+            string previousIl2CppArgs = PlayerSettings.GetAdditionalIl2CppArgs();
+            bool throttledJobs = false;
+            if (SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize < 12000 &&
+                (string.IsNullOrWhiteSpace(previousIl2CppArgs) ||
+                 previousIl2CppArgs.IndexOf("--jobs", StringComparison.OrdinalIgnoreCase) < 0))
+            {
+                string combined = string.IsNullOrWhiteSpace(previousIl2CppArgs)
+                    ? "--jobs=2 --bee-jobs=2"
+                    : previousIl2CppArgs.Trim() + " --jobs=2 --bee-jobs=2";
+                PlayerSettings.SetAdditionalIl2CppArgs(combined);
+                throttledJobs = true;
+            }
+
+            Debug.Log($"[MilestoneOneBuild] Starting Android APK build -> {fullOutputPath} (throttledJobs={throttledJobs})");
+            BuildReport report;
+            try
+            {
+                report = BuildPipeline.BuildPlayer(options);
+            }
+            finally
+            {
+                if (throttledJobs)
+                {
+                    PlayerSettings.SetAdditionalIl2CppArgs(previousIl2CppArgs ?? string.Empty);
+                }
+            }
+
             BuildSummary summary = report.summary;
 
             if (summary.result == BuildResult.Succeeded)

@@ -1,6 +1,7 @@
 using TileExplorer.Backend;
 using TileExplorer.Core;
 using TileExplorer.Levels;
+using TileExplorer.Monetization;
 using TileExplorer.Persistence;
 using TileExplorer.Tiles;
 using TMPro;
@@ -29,8 +30,13 @@ namespace TileExplorer.UI
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button profileButton;
         [SerializeField] private TMP_Text profileButtonLabel;
+        [SerializeField] private Button shopButton;
+        [SerializeField] private Button dailyRewardsButton;
+        [SerializeField] private TMP_Text dailyRewardsButtonLabel;
         [SerializeField] private SettingsModalView settingsModal;
         [SerializeField] private ProfileModalView profileModal;
+        [SerializeField] private ShopModalView shopModal;
+        [SerializeField] private DailyRewardsModalView dailyRewardsModal;
 
         [Header("Decorative Showcase")]
         [SerializeField] private Transform[] showcaseTiles;
@@ -46,8 +52,12 @@ namespace TileExplorer.UI
             if (levelMapButton != null) levelMapButton.onClick.AddListener(HandleLevelMapClicked);
             if (settingsButton != null) settingsButton.onClick.AddListener(HandleSettingsClicked);
             if (profileButton != null) profileButton.onClick.AddListener(HandleProfileClicked);
+            if (shopButton != null) shopButton.onClick.AddListener(HandleShopClicked);
+            if (dailyRewardsButton != null) dailyRewardsButton.onClick.AddListener(HandleDailyRewardsClicked);
             if (settingsModal != null) settingsModal.ProgressReset += RefreshSummary;
             if (profileModal != null) profileModal.ProfileUpdated += RefreshSummary;
+            if (shopModal != null) shopModal.ShopUpdated += RefreshSummary;
+            if (dailyRewardsModal != null) dailyRewardsModal.RewardClaimed += RefreshSummary;
         }
 
         private void Start()
@@ -60,6 +70,18 @@ namespace TileExplorer.UI
             else if (!LevelSessionBridge.HasProgressInstance)
             {
                 LevelSessionBridge.Progress = new LocalSaveService();
+            }
+
+            if (MonetizationCoordinator.Current != null)
+            {
+                MonetizationCoordinator.Current.EnsureInitialized();
+                MonetizationCoordinator.Current.StateChanged += RefreshSummary;
+                if (TestAdOverlayView.Current != null)
+                {
+                    MonetizationCoordinator.Current.SetAdPresenter(TestAdOverlayView.Current);
+                }
+
+                MonetizationCoordinator.Current.RefreshBannerForScreen(true);
             }
 
             RuntimeServices.StateController.TryTransitionTo(GameState.MainMenu);
@@ -120,11 +142,20 @@ namespace TileExplorer.UI
             if (levelMapButton != null) levelMapButton.onClick.RemoveAllListeners();
             if (settingsButton != null) settingsButton.onClick.RemoveAllListeners();
             if (profileButton != null) profileButton.onClick.RemoveAllListeners();
+            if (shopButton != null) shopButton.onClick.RemoveAllListeners();
+            if (dailyRewardsButton != null) dailyRewardsButton.onClick.RemoveAllListeners();
             if (settingsModal != null) settingsModal.ProgressReset -= RefreshSummary;
             if (profileModal != null) profileModal.ProfileUpdated -= RefreshSummary;
+            if (shopModal != null) shopModal.ShopUpdated -= RefreshSummary;
+            if (dailyRewardsModal != null) dailyRewardsModal.RewardClaimed -= RefreshSummary;
             if (CloudRuntimeCoordinator.Current != null)
             {
                 CloudRuntimeCoordinator.Current.StateChanged -= RefreshSummary;
+            }
+
+            if (MonetizationCoordinator.Current != null)
+            {
+                MonetizationCoordinator.Current.StateChanged -= RefreshSummary;
             }
         }
 
@@ -176,6 +207,20 @@ namespace TileExplorer.UI
                     profileButtonLabel.text = "Profile & Sync";
                 }
             }
+
+            if (dailyRewardsButtonLabel != null)
+            {
+                if (progress is ILocalSaveService save)
+                {
+                    bool canClaim = save.CanClaimDailyReward(System.DateTime.UtcNow);
+                    int nextDay = save.GetNextDailyRewardDay();
+                    dailyRewardsButtonLabel.text = canClaim ? $"Daily (Day {nextDay}!)" : "Daily (Claimed)";
+                }
+                else
+                {
+                    dailyRewardsButtonLabel.text = "Daily";
+                }
+            }
         }
 
         private static void SyncAudioAndHapticsFromProgress()
@@ -222,6 +267,24 @@ namespace TileExplorer.UI
             if (profileModal != null)
             {
                 profileModal.Show();
+            }
+        }
+
+        private void HandleShopClicked()
+        {
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            if (shopModal != null)
+            {
+                shopModal.Show();
+            }
+        }
+
+        private void HandleDailyRewardsClicked()
+        {
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            if (dailyRewardsModal != null)
+            {
+                dailyRewardsModal.Show();
             }
         }
     }

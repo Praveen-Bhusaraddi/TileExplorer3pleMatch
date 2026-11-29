@@ -2,6 +2,17 @@
 
 All notable milestone progress for **Tile Explorer -- 3ple Match** will be documented in this file.
 
+## [0.5.0] - Milestone 5 (Completed)
+
+- Applied live Postgres migration `202611290003_monetization_rpcs.sql` adding daily server caps for `rewarded_ad_coins` and `rewarded_ad_hint`, `server_verify_store_purchase` (global `store_transaction_id` deduplication), `server_update_purchase_status` (refund/revocation entitlement removal), and `server_get_monetization_state` (auto-expiry of timed subscriptions).
+- Expanded and re-verified `Supabase/tests/rls_and_security_verification.sql` live (`ALL_RLS_AND_MONETIZATION_CHECKS_PASSED`) with zero Supabase security advisor lints.
+- Updated Edge Function `grant-game-reward` and created `verify-purchase` and `entitlements` (refusing unverified live purchases cleanly without store verification credentials unless explicit sandbox test receipts are enabled).
+- Implemented `TileExplorer.Monetization`: `AdMobConfigSO` locked to official Google Mobile Ads test IDs, `AdFrequencyPolicy` (no forced ads before Level 2, 3-level cap, post-rewarded cooldown, automatic suppression under `ad_free_lifetime` or active `Tile Explorer Plus`), `AdManager`, `StoreProductCatalogSO` (8 Section 8 SKUs), `StorePurchaseService` + `SandboxStoreClientAdapter`, `DailyRewardsService` (7-day calendar), and `MonetizationCoordinator`.
+- Upgraded persistence schema (`VersionedSaveData` v3 with v1/v2 seamless migration), added `EconomyService.TryBuyBoosterRefill`, synced `/functions/v1/entitlements` in `CloudSyncService`, added `SupabaseMonetizationGateway`, and added monetization analytics events (`IAnalyticsService`).
+- Added `GameSessionController.TryApplyRewardedContinue` (`Extra Chance` clearing a trio cleanly without corrupting board `% 3` parity), `ShopModalView`, `DailyRewardsModalView`, `TestAdOverlayView`, privacy/consent toggle in `SettingsModalView`, and optional rewarded bonus/continue controls in `Gameplay.unity`.
+- Documented Google Mobile Ads / Play Billing / App Store verification integration steps in `Documentation/MONETIZATION.md`.
+- Verified with EditMode (34/34 passed), PlayMode (9/9 passed), and Android IL2CPP ARM64 APK build (`Builds/Android/TileExplorer.apk`).
+
 ## [0.4.0] - Milestone 4 (Completed)
 
 - Provisioned dedicated Supabase project `TileExplorer` (`nhyxxhqylcixbiewwxte`, region `ap-south-1`) and documented setup & Edge Function CLI deployment in `Supabase/README.md`.

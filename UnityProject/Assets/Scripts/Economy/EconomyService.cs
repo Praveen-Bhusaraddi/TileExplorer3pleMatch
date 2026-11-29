@@ -10,6 +10,7 @@ namespace TileExplorer.Economy
         bool CanAfford(int amount);
         int GetBoosterPrice(BoosterType boosterType);
         bool TrySpendForBooster(BoosterType boosterType, out string idempotencyKey);
+        bool TryBuyBoosterRefill(BoosterType boosterType, out string idempotencyKey);
     }
 
     /// <summary>
@@ -54,6 +55,24 @@ namespace TileExplorer.Economy
         {
             int price = GetBoosterPrice(boosterType);
             return saveService.TrySpendCoinsLocally(price, $"booster_{boosterType.ToString().ToLowerInvariant()}", out idempotencyKey);
+        }
+
+        public bool TryBuyBoosterRefill(BoosterType boosterType, out string idempotencyKey)
+        {
+            if (!TrySpendForBooster(boosterType, out idempotencyKey))
+            {
+                return false;
+            }
+
+            switch (boosterType)
+            {
+                case BoosterType.Hint: saveService.ApplyInventoryDelta(0, 1, 0, 0, 0); break;
+                case BoosterType.Undo: saveService.ApplyInventoryDelta(0, 0, 1, 0, 0); break;
+                case BoosterType.Shuffle: saveService.ApplyInventoryDelta(0, 0, 0, 1, 0); break;
+                case BoosterType.Hammer: saveService.ApplyInventoryDelta(0, 0, 0, 0, 1); break;
+            }
+
+            return true;
         }
     }
 }

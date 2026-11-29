@@ -19,6 +19,7 @@
     "TileExplorer.Economy",
     "TileExplorer.Analytics",
     "TileExplorer.Backend",
+    "TileExplorer.Monetization",
     "TileExplorer.Editor",
     "Unity.TextMeshPro",
     "Unity.RenderPipelines.Universal.Runtime"

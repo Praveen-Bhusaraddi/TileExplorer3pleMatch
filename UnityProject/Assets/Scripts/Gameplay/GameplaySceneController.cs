@@ -7,6 +7,7 @@ using TileExplorer.Boosters;
 using TileExplorer.Core;
 using TileExplorer.Levels;
 using TileExplorer.Matching;
+using TileExplorer.Monetization;
 using TileExplorer.Persistence;
 using TileExplorer.Tiles;
 using TileExplorer.UI;
@@ -77,6 +78,7 @@ namespace TileExplorer.Gameplay
         private int animationGeneration;
         private bool isPaused;
         private bool outcomeRecordedForRun;
+        private bool awaitingAdTransition;
 
         public GameSessionController Session => session;
         public int ActiveLevelNumber { get; private set; }
@@ -135,6 +137,18 @@ namespace TileExplorer.Gameplay
             else if (!LevelSessionBridge.HasProgressInstance)
             {
                 LevelSessionBridge.Progress = new LocalSaveService();
+            }
+
+            if (MonetizationCoordinator.Current != null)
+            {
+                MonetizationCoordinator.Current.EnsureInitialized();
+                if (TestAdOverlayView.Current != null)
+                {
+                    MonetizationCoordinator.Current.SetAdPresenter(TestAdOverlayView.Current);
+                }
+
+                // Never show banner ads during active gameplay (Spec Section 8.1)
+                MonetizationCoordinator.Current.RefreshBannerForScreen(false);
             }
 
             if (session != null)
@@ -261,6 +275,8 @@ namespace TileExplorer.Gameplay
             hudView.LevelMapClicked += HandleLevelMapClicked;
             hudView.SoundToggleClicked += HandleSoundToggleClicked;
             hudView.HapticsToggleClicked += HandleHapticsToggleClicked;
+            hudView.RewardedBonusCoinsClicked += HandleRewardedBonusCoinsClicked;
+            hudView.RewardedContinueClicked += HandleRewardedContinueClicked;
         }
 
         private void UnsubscribeHud()
@@ -281,6 +297,8 @@ namespace TileExplorer.Gameplay
             hudView.LevelMapClicked -= HandleLevelMapClicked;
             hudView.SoundToggleClicked -= HandleSoundToggleClicked;
             hudView.HapticsToggleClicked -= HandleHapticsToggleClicked;
+            hudView.RewardedBonusCoinsClicked -= HandleRewardedBonusCoinsClicked;
+            hudView.RewardedContinueClicked -= HandleRewardedContinueClicked;
         }
 
         private void SpawnBoardViews()
@@ -721,25 +739,115 @@ namespace TileExplorer.Gameplay
             RefreshHudInteractability();
         }
 
-        private void HandleNextLevelClicked()
+        private async void HandleNextLevelClicked()
         {
-            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
-            LevelCatalogSO catalog = levelCatalog != null ? levelCatalog : LevelSessionBridge.ActiveCatalog;
-            if (catalog != null && ActiveLevelNumber > 0 && catalog.TryGetLevel(ActiveLevelNumber + 1, out LevelDefinitionSO nextLevel))
+            if (awaitingAdTransition) return;
+            awaitingAdTransition = true;
+
+            try
             {
-                StartCuratedLevel(nextLevel);
+                RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+                await TryShowNaturalBreakInterstitialAsync();
+
+                LevelCatalogSO catalog = levelCatalog != null ? levelCatalog : LevelSessionBridge.ActiveCatalog;
+                if (catalog != null && ActiveLevelNumber > 0 && catalog.TryGetLevel(ActiveLevelNumber + 1, out LevelDefinitionSO nextLevel))
+                {
+                    StartCuratedLevel(nextLevel);
+                }
+                else
+                {
+                    RuntimeServices.StateController.TryTransitionTo(GameState.LevelMap);
+                    SceneManager.LoadScene("LevelMap", LoadSceneMode.Single);
+                }
             }
-            else
+            finally
             {
-                HandleLevelMapClicked();
+                awaitingAdTransition = false;
             }
         }
 
-        private void HandleLevelMapClicked()
+        private async void HandleLevelMapClicked()
         {
-            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
-            RuntimeServices.StateController.TryTransitionTo(GameState.LevelMap);
-            SceneManager.LoadScene("LevelMap", LoadSceneMode.Single);
+            if (awaitingAdTransition) return;
+            awaitingAdTransition = true;
+
+            try
+            {
+                RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+                await TryShowNaturalBreakInterstitialAsync();
+                RuntimeServices.StateController.TryTransitionTo(GameState.LevelMap);
+                SceneManager.LoadScene("LevelMap", LoadSceneMode.Single);
+            }
+            finally
+            {
+                awaitingAdTransition = false;
+            }
+        }
+
+        private async System.Threading.Tasks.Task TryShowNaturalBreakInterstitialAsync()
+        {
+            if (MonetizationCoordinator.Current == null || session == null || session.Outcome != MatchOutcome.Won || ActiveLevelNumber <= 0)
+            {
+                return;
+            }
+
+            await MonetizationCoordinator.Current.TryShowInterstitialAfterLevelAsync(ActiveLevelNumber);
+        }
+
+        private async void HandleRewardedBonusCoinsClicked()
+        {
+            if (awaitingAdTransition || MonetizationCoordinator.Current == null) return;
+            awaitingAdTransition = true;
+
+            try
+            {
+                RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+                hudView?.SetOutcomeAdFeedback("Loading test rewarded ad...");
+                AdShowResult result = await MonetizationCoordinator.Current.ShowRewardedAdAsync(RewardedAdPlacement.ExtraCoins);
+                hudView?.SetOutcomeAdFeedback(result.Message, disableBonusButton: result.RewardEarned);
+            }
+            finally
+            {
+                awaitingAdTransition = false;
+            }
+        }
+
+        private async void HandleRewardedContinueClicked()
+        {
+            if (awaitingAdTransition || session == null || !session.CanUseRewardedContinue || MonetizationCoordinator.Current == null)
+            {
+                return;
+            }
+
+            awaitingAdTransition = true;
+            try
+            {
+                RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+                hudView?.SetOutcomeAdFeedback("Loading rewarded extra chance...");
+                AdShowResult ad = await MonetizationCoordinator.Current.ShowRewardedAdAsync(RewardedAdPlacement.ExtraChance);
+                if (!ad.RewardEarned)
+                {
+                    hudView?.SetOutcomeAdFeedback(ad.Message);
+                    return;
+                }
+
+                HammerResult cleared = session.TryApplyRewardedContinue();
+                if (!cleared.Success)
+                {
+                    hudView?.SetOutcomeAdFeedback("Unable to clear a trio to continue.");
+                    return;
+                }
+
+                outcomeRecordedForRun = false;
+                hudView?.HideOutcome();
+                RuntimeServices.StateController.TryTransitionTo(GameState.Playing);
+                RuntimeServices.Audio.PlaySfx(AudioCueId.BoosterUse);
+                StartCoroutine(AnimateHammerSequence(cleared, animationGeneration));
+            }
+            finally
+            {
+                awaitingAdTransition = false;
+            }
         }
 
         private void HandleSoundToggleClicked()
@@ -828,7 +936,9 @@ namespace TileExplorer.Gameplay
                 CloudRuntimeCoordinator.Current?.TriggerBackgroundSync();
             }
 
-            hudView.ShowOutcome(won, session.MoveCount, stars, coinReward, hasNext);
+            bool canContinueWithAd = !won && session.CanUseRewardedContinue && MonetizationCoordinator.Current != null;
+            bool bonusCoinsAdAvailable = won && MonetizationCoordinator.Current != null;
+            hudView.ShowOutcome(won, session.MoveCount, stars, coinReward, hasNext, canContinueWithAd, bonusCoinsAdAvailable);
         }
 
         private void TrackBoosterUsedAnalytics(string boosterName)

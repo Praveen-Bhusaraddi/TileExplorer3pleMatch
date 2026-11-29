@@ -77,6 +77,11 @@ namespace TileExplorer.Persistence
             data.undos = Math.Max(0, data.undos);
             data.shuffles = Math.Max(0, data.shuffles);
             data.hammers = Math.Max(0, data.hammers);
+            data.dailyRewardStreakDay = Math.Clamp(data.dailyRewardStreakDay, 0, 7);
+            data.levelsCompletedSinceInterstitial = Math.Max(0, data.levelsCompletedSinceInterstitial);
+            data.premiumValidUntilUtc ??= string.Empty;
+            data.lastDailyClaimUtcDate ??= string.Empty;
+            data.lastFullScreenAdUtc ??= string.Empty;
             data.completedLevels ??= new List<LevelRecord>();
             data.pendingOperations ??= new List<PendingSyncOperation>();
             data.cloudSession ??= new CloudSessionSnapshot();

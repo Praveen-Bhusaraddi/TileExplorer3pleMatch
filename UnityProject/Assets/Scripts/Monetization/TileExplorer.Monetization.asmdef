@@ -1,0 +1,22 @@
+{
+  "name": "TileExplorer.Monetization",
+  "rootNamespace": "TileExplorer.Monetization",
+  "references": [
+    "TileExplorer.Core",
+    "TileExplorer.Boosters",
+    "TileExplorer.Levels",
+    "TileExplorer.Persistence",
+    "TileExplorer.Economy",
+    "TileExplorer.Analytics",
+    "TileExplorer.Backend"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

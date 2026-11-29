@@ -34,6 +34,7 @@ namespace TileExplorer.Backend
         public AnalyticsBufferService AnalyticsBuffer { get; private set; }
         public ISupabaseAuthService AuthService { get; private set; }
         public ICloudSyncService SyncService { get; private set; }
+        public IMonetizationBackendGateway MonetizationGateway { get; private set; }
 
         public event Action StateChanged;
 
@@ -99,6 +100,7 @@ namespace TileExplorer.Backend
             Economy ??= new EconomyService(SaveService, economyConfig);
             AuthService ??= new SupabaseAuthService(supabaseConfig, SaveService, customTransport);
             SyncService ??= new CloudSyncService(supabaseConfig, AuthService, SaveService, AnalyticsBuffer, customTransport);
+            MonetizationGateway ??= new SupabaseMonetizationGateway(supabaseConfig, AuthService, SaveService, customTransport);
 
             initialized = true;
 
@@ -128,6 +130,7 @@ namespace TileExplorer.Backend
             Economy = null;
             AuthService = null;
             SyncService = null;
+            MonetizationGateway = null;
             initialized = false;
 
             if (overrideSave != null)

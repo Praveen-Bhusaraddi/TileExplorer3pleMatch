@@ -99,6 +99,15 @@ namespace TileExplorer.UI
         [SerializeField]
         private Button outcomeMapButton;
 
+        [SerializeField]
+        private Button rewardedBonusCoinsButton;
+
+        [SerializeField]
+        private Button rewardedContinueButton;
+
+        [SerializeField]
+        private TMP_Text outcomeAdFeedbackLabel;
+
         public event Action HintClicked;
         public event Action UndoClicked;
         public event Action ShuffleClicked;
@@ -110,6 +119,8 @@ namespace TileExplorer.UI
         public event Action LevelMapClicked;
         public event Action SoundToggleClicked;
         public event Action HapticsToggleClicked;
+        public event Action RewardedBonusCoinsClicked;
+        public event Action RewardedContinueClicked;
 
         private void Awake()
         {
@@ -127,6 +138,8 @@ namespace TileExplorer.UI
             if (pauseHapticsToggleButton != null) pauseHapticsToggleButton.onClick.AddListener(() => HapticsToggleClicked?.Invoke());
             if (nextLevelButton != null) nextLevelButton.onClick.AddListener(() => NextLevelClicked?.Invoke());
             if (outcomeMapButton != null) outcomeMapButton.onClick.AddListener(() => LevelMapClicked?.Invoke());
+            if (rewardedBonusCoinsButton != null) rewardedBonusCoinsButton.onClick.AddListener(() => RewardedBonusCoinsClicked?.Invoke());
+            if (rewardedContinueButton != null) rewardedContinueButton.onClick.AddListener(() => RewardedContinueClicked?.Invoke());
 
             HideOutcome();
             HidePause();
@@ -149,6 +162,8 @@ namespace TileExplorer.UI
             if (pauseHapticsToggleButton != null) pauseHapticsToggleButton.onClick.RemoveAllListeners();
             if (nextLevelButton != null) nextLevelButton.onClick.RemoveAllListeners();
             if (outcomeMapButton != null) outcomeMapButton.onClick.RemoveAllListeners();
+            if (rewardedBonusCoinsButton != null) rewardedBonusCoinsButton.onClick.RemoveAllListeners();
+            if (rewardedContinueButton != null) rewardedContinueButton.onClick.RemoveAllListeners();
         }
 
         public void SetHeader(string title, int remainingBoardTiles, int moveCount)
@@ -221,7 +236,14 @@ namespace TileExplorer.UI
             }
         }
 
-        public void ShowOutcome(bool victory, int moveCount, int starsEarned = 0, int coinReward = 0, bool hasNextLevel = false)
+        public void ShowOutcome(
+            bool victory,
+            int moveCount,
+            int starsEarned = 0,
+            int coinReward = 0,
+            bool hasNextLevel = false,
+            bool canContinueWithAd = false,
+            bool bonusCoinsAdAvailable = true)
         {
             SetHammerTargetingMode(false);
             HidePause();
@@ -274,6 +296,36 @@ namespace TileExplorer.UI
             if (playAgainButtonLabel != null)
             {
                 playAgainButtonLabel.text = victory ? "Replay" : "Retry";
+            }
+
+            if (rewardedBonusCoinsButton != null)
+            {
+                rewardedBonusCoinsButton.gameObject.SetActive(victory && bonusCoinsAdAvailable);
+                rewardedBonusCoinsButton.interactable = true;
+            }
+
+            if (rewardedContinueButton != null)
+            {
+                rewardedContinueButton.gameObject.SetActive(!victory && canContinueWithAd);
+                rewardedContinueButton.interactable = true;
+            }
+
+            if (outcomeAdFeedbackLabel != null)
+            {
+                outcomeAdFeedbackLabel.text = string.Empty;
+            }
+        }
+
+        public void SetOutcomeAdFeedback(string message, bool disableBonusButton = false)
+        {
+            if (outcomeAdFeedbackLabel != null)
+            {
+                outcomeAdFeedbackLabel.text = message ?? string.Empty;
+            }
+
+            if (disableBonusButton && rewardedBonusCoinsButton != null)
+            {
+                rewardedBonusCoinsButton.interactable = false;
             }
         }
 

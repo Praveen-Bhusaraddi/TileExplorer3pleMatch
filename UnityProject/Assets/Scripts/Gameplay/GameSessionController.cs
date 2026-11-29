@@ -28,6 +28,8 @@ namespace TileExplorer.Gameplay
         public InputLockService InputLock => inputLock;
         public MatchOutcome Outcome { get; private set; } = MatchOutcome.Playing;
         public bool IsGameOver => Outcome != MatchOutcome.Playing;
+        public bool UsedRewardedContinue { get; private set; }
+        public bool CanUseRewardedContinue => Outcome == MatchOutcome.Lost && !UsedRewardedContinue && !inputLock.IsLocked && tray.Count > 0;
         public int MoveCount { get; private set; }
         public bool CanUndo => !IsGameOver && !inputLock.IsLocked && boosterService.CanUndo(board, tray, undoStack);
 
@@ -157,6 +159,34 @@ namespace TileExplorer.Gameplay
                 BoardOrTrayChanged?.Invoke();
             }
 
+            return result;
+        }
+
+        /// <summary>
+        /// Clears one full trio anchored in the overflowed tray once per run when resuming via rewarded Extra Chance.
+        /// </summary>
+        public HammerResult TryApplyRewardedContinue()
+        {
+            if (!CanUseRewardedContinue)
+            {
+                return HammerResult.Failed;
+            }
+
+            HammerResult result = boosterService.TryClearTrayTrioForContinue(
+                board,
+                tray,
+                accessibilityService,
+                undoStack);
+
+            if (!result.Success)
+            {
+                return HammerResult.Failed;
+            }
+
+            UsedRewardedContinue = true;
+            Outcome = MatchOutcome.Playing;
+            EvaluateOutcome();
+            BoardOrTrayChanged?.Invoke();
             return result;
         }
 

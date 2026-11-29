@@ -1,6 +1,8 @@
 using System;
 using TileExplorer.Core;
 using TileExplorer.Levels;
+using TileExplorer.Monetization;
+using TileExplorer.Persistence;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,6 +21,9 @@ namespace TileExplorer.UI
         [SerializeField] private TMP_Text hapticsToggleLabel;
         [SerializeField] private Button resetProgressButton;
         [SerializeField] private TMP_Text resetProgressLabel;
+        [SerializeField] private Button privacyConsentButton;
+        [SerializeField] private TMP_Text privacyConsentLabel;
+        [SerializeField] private TMP_Text privacyInfoLabel;
         [SerializeField] private Button closeButton;
 
         private bool confirmResetArmed;
@@ -30,6 +35,7 @@ namespace TileExplorer.UI
             if (soundToggleButton != null) soundToggleButton.onClick.AddListener(HandleSoundToggle);
             if (hapticsToggleButton != null) hapticsToggleButton.onClick.AddListener(HandleHapticsToggle);
             if (resetProgressButton != null) resetProgressButton.onClick.AddListener(HandleResetClicked);
+            if (privacyConsentButton != null) privacyConsentButton.onClick.AddListener(HandlePrivacyConsentToggle);
             if (closeButton != null) closeButton.onClick.AddListener(Hide);
             Hide();
         }
@@ -39,6 +45,7 @@ namespace TileExplorer.UI
             if (soundToggleButton != null) soundToggleButton.onClick.RemoveAllListeners();
             if (hapticsToggleButton != null) hapticsToggleButton.onClick.RemoveAllListeners();
             if (resetProgressButton != null) resetProgressButton.onClick.RemoveAllListeners();
+            if (privacyConsentButton != null) privacyConsentButton.onClick.RemoveAllListeners();
             if (closeButton != null) closeButton.onClick.RemoveAllListeners();
         }
 
@@ -79,6 +86,17 @@ namespace TileExplorer.UI
             {
                 resetProgressLabel.text = confirmResetArmed ? "Tap Again to Confirm Reset" : "Reset Local Progress";
             }
+
+            if (privacyConsentLabel != null)
+            {
+                bool granted = LevelSessionBridge.Progress is ILocalSaveService save && save.PrivacyConsentRecorded;
+                privacyConsentLabel.text = granted ? "Ad Privacy Consent: Granted" : "Ad Privacy Consent: Review / Off";
+            }
+
+            if (privacyInfoLabel != null)
+            {
+                privacyInfoLabel.text = "Tile Explorer Support & Privacy: Account deletion & receipt records managed in Profile / Store.";
+            }
         }
 
         private void HandleSoundToggle()
@@ -112,6 +130,22 @@ namespace TileExplorer.UI
             LevelSessionBridge.Progress.ResetProgress();
             RefreshLabels();
             ProgressReset?.Invoke();
+        }
+
+        private void HandlePrivacyConsentToggle()
+        {
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            bool nextState = !(LevelSessionBridge.Progress is ILocalSaveService save && save.PrivacyConsentRecorded);
+            if (MonetizationCoordinator.Current != null)
+            {
+                MonetizationCoordinator.Current.SetPrivacyConsent(nextState);
+            }
+            else if (LevelSessionBridge.Progress is ILocalSaveService localSave)
+            {
+                localSave.SetPrivacyConsentRecorded(nextState);
+            }
+
+            RefreshLabels();
         }
     }
 }

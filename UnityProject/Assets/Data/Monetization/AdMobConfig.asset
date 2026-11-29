@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 382041194b819ef419e8a6a5cad73a76, type: 3}
+  m_Name: AdMobConfig
+  m_EditorClassIdentifier: TileExplorer.Monetization::TileExplorer.Monetization.AdMobConfigSO
+  useTestAdsOnly: 1
+  androidAppId: ca-app-pub-3940256099942544~3347511713
+  androidBannerUnitId: ca-app-pub-3940256099942544/6300978111
+  androidInterstitialUnitId: ca-app-pub-3940256099942544/1033173712
+  androidRewardedUnitId: ca-app-pub-3940256099942544/5224354917
+  iosAppId: ca-app-pub-3940256099942544~1458002511
+  iosBannerUnitId: ca-app-pub-3940256099942544/2934735716
+  iosInterstitialUnitId: ca-app-pub-3940256099942544/4411468910
+  iosRewardedUnitId: ca-app-pub-3940256099942544/1712485313
+  minimumLevelForInterstitial: 2
+  interstitialIntervalLevels: 3
+  postFullScreenAdCooldownSeconds: 60
+  rewardedCoinsAmount: 50
+  showHomeShopBanner: 1

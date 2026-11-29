@@ -96,6 +96,22 @@ namespace TileExplorer.Backend
     }
 
     [Serializable]
+    internal sealed class MonetizationStatePayload
+    {
+        public int coins = -1;
+        public int hints = -1;
+        public int undos = -1;
+        public int shuffles = -1;
+        public int hammers = -1;
+        public bool removeAds;
+        public bool removeAdsLifetime;
+        public bool premiumPlus;
+        public string premiumValidUntil;
+        public bool dailyClaimedToday;
+        public int nextRewardDay;
+    }
+
+    [Serializable]
     internal sealed class ProfileRowsWrapper
     {
         public ProfileRowPayload[] items;
@@ -293,9 +309,50 @@ namespace TileExplorer.Backend
                 localSave.ApplyAuthoritativeCoins(lastKnownServerCoins);
             }
 
+            await RefreshMonetizationStateBestEffortAsync(jwt);
+
             int syncedAnalytics = await FlushAnalyticsAsync(authService.CurrentSession.userId, jwt);
             LastSyncMessage = $"Synced ({flushedCount} ops, {syncedAnalytics} events)";
             return new CloudSyncResult(true, false, flushedCount, syncedAnalytics, LastSyncMessage);
+        }
+
+        private async Task RefreshMonetizationStateBestEffortAsync(string jwt)
+        {
+            HttpResponseData response = await client.SendAsync(
+                "POST",
+                "/functions/v1/entitlements",
+                "{}",
+                bearerJwt: jwt);
+
+            if (!response.IsSuccess || string.IsNullOrWhiteSpace(response.Body))
+            {
+                return;
+            }
+
+            try
+            {
+                MonetizationStatePayload state = JsonUtility.FromJson<MonetizationStatePayload>(response.Body);
+                if (state != null)
+                {
+                    localSave.ApplyAuthoritativeMonetizationState(
+                        state.coins,
+                        state.hints,
+                        state.undos,
+                        state.shuffles,
+                        state.hammers,
+                        applyServerInventory: localSave.PendingOperationCount == 0,
+                        removeAdsLifetime: state.removeAdsLifetime,
+                        premiumPlus: state.premiumPlus,
+                        premiumValidUntilUtc: state.premiumValidUntil,
+                        dailyClaimedToday: state.dailyClaimedToday,
+                        nextDailyDay: state.nextRewardDay,
+                        utcNow: DateTime.UtcNow);
+                }
+            }
+            catch
+            {
+                // Non-fatal if server monetization schema/function is not yet deployed
+            }
         }
 
         private async Task<(int flushed, bool aborted, bool authFailed, string error, int serverCoins)> FlushPendingOperationsAsync(string jwt)

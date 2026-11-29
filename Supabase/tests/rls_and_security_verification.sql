@@ -21,6 +21,13 @@ declare
   v_daily2 jsonb;
   v_sync1 jsonb;
   v_sync2 jsonb;
+  v_ad1 jsonb;
+  v_ad2 jsonb;
+  v_iap1 jsonb;
+  v_iap2 jsonb;
+  v_sub1 jsonb;
+  v_refund jsonb;
+  v_state jsonb;
   v_visible_count integer;
 begin
   -- Verify on_auth_user_created trigger initialized starter rows
@@ -60,6 +67,31 @@ begin
     raise exception 'Monotonic sync rolled back progress: s1=%, s2=%', v_sync1, v_sync2;
   end if;
 
+  -- Verify rewarded ad reward is idempotent
+  v_ad1 := public.server_grant_game_reward('11111111-1111-4111-8111-111111111111', 'rewarded_ad_coins', 'test-rewarded-001', '{}'::jsonb);
+  v_ad2 := public.server_grant_game_reward('11111111-1111-4111-8111-111111111111', 'rewarded_ad_coins', 'test-rewarded-001', '{}'::jsonb);
+  if (v_ad1->>'coins_granted')::integer <> 50 or (v_ad2->>'duplicate')::boolean <> true then
+    raise exception 'Rewarded ad idempotency failed: ad1=%, ad2=%', v_ad1, v_ad2;
+  end if;
+
+  -- Verify duplicate purchase transaction_id does NOT grant coins twice
+  v_iap1 := public.server_verify_store_purchase('11111111-1111-4111-8111-111111111111', 'google_play', 'coins_500', 'tx-dup-001', 'test_sql');
+  v_iap2 := public.server_verify_store_purchase('11111111-1111-4111-8111-111111111111', 'google_play', 'coins_500', 'tx-dup-001', 'test_sql');
+  if (v_iap1->>'duplicate')::boolean <> false or (v_iap2->>'duplicate')::boolean <> true or (v_iap1->>'coins')::bigint <> (v_iap2->>'coins')::bigint then
+    raise exception 'Duplicate IAP notification granted twice: p1=%, p2=%', v_iap1, v_iap2;
+  end if;
+
+  -- Verify subscription grant & refund/expiry revocation drops premium access
+  v_sub1 := public.server_verify_store_purchase('11111111-1111-4111-8111-111111111111', 'apple_app_store', 'tile_explorer_premium_monthly', 'tx-sub-001', 'test_sql');
+  if (v_sub1->>'premiumPlus')::boolean <> true or (v_sub1->>'removeAds')::boolean <> true then
+    raise exception 'Subscription activation failed: %', v_sub1;
+  end if;
+  v_refund := public.server_update_purchase_status('tx-sub-001', 'refunded', 'revoked', null);
+  v_state := public.server_get_monetization_state('11111111-1111-4111-8111-111111111111');
+  if (v_refund->>'verificationStatus') <> 'refunded' or (v_state->>'premiumPlus')::boolean <> false or (v_state->>'removeAds')::boolean <> false then
+    raise exception 'Refunded subscription kept premium access! state=%', v_state;
+  end if;
+
   -- Simulate authenticated client User A for RLS & privilege checks
   perform set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
   perform set_config('request.jwt.claim.role', 'authenticated', true);
@@ -84,7 +116,7 @@ begin
     null;
   end;
 
-  -- Direct client RPC execution of server reward function must fail
+  -- Direct client RPC execution of server reward / purchase functions must fail
   begin
     perform public.server_grant_game_reward('11111111-1111-4111-8111-111111111111', 'daily_challenge', 'cheat-001', '{}'::jsonb);
     raise exception 'SECURITY FAILURE: authenticated client directly invoked server_grant_game_reward!';
@@ -92,7 +124,25 @@ begin
     null;
   end;
 
+  begin
+    perform public.server_verify_store_purchase('11111111-1111-4111-8111-111111111111', 'google_play', 'coins_10000', 'cheat-iap-001', 'cheat');
+    raise exception 'SECURITY FAILURE: authenticated client directly invoked server_verify_store_purchase!';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  -- Direct client insert into purchases / entitlements must fail
+  begin
+    insert into public.entitlements (user_id, entitlement_id, status, source)
+    values ('11111111-1111-4111-8111-111111111111', 'remove_ads', 'active', 'cheat');
+    raise exception 'SECURITY FAILURE: authenticated client directly wrote entitlements!';
+  exception when insufficient_privilege then
+    null;
+  end;
+
   execute 'reset role';
 end $$;
+
+select 'ALL_RLS_AND_MONETIZATION_CHECKS_PASSED' as verification_status;
 
 rollback;

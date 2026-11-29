@@ -7,7 +7,13 @@ interface GrantRewardBody {
   metadata?: Record<string, unknown>;
 }
 
-const ALLOWED_ACTIVITIES = new Set(["first_daily_victory", "daily_challenge", "milestone_bonus"]);
+const ALLOWED_ACTIVITIES = new Set([
+  "first_daily_victory",
+  "daily_challenge",
+  "milestone_bonus",
+  "rewarded_ad_coins",
+  "rewarded_ad_hint",
+]);
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {

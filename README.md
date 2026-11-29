@@ -9,6 +9,7 @@ A portrait-oriented 3D triple-tile matching mobile puzzle game for Android and i
 - **Target Platforms:** Android (IL2CPP ARM64, Min API 25) & iOS (IL2CPP ARM64, iOS 15.0+, Xcode build on macOS required later)
 - **Orientation:** Portrait only
 - **Input & UI:** Unity Input System + uGUI / TextMeshPro + SafeArea fitter
+- **Monetization:** Google AdMob test-ad policy & interfaces (`TileExplorer.Monetization`), store catalog (`StoreCatalog.asset`), and server-verified purchase/entitlement RPCs + Edge Functions (`verify-purchase`, `entitlements`)
 - **Backend:** Supabase (PostgreSQL, Auth, RLS, Edge Functions — project `TileExplorer` / `nhyxxhqylcixbiewwxte`)
 
 ## Repository Structure
@@ -23,13 +24,14 @@ TileExplorer/
     Assets/
       Art/                       # Models (BeveledTileBody/Accent), Materials, Tile Icon PNGs, UI Card
       Audio/                     # Music and SFX (.wav cues + AudioCueCatalog.asset)
-      Data/                      # Config/ (AppConfig, SupabaseConfig), Economy/, TileDefinitions/, Levels/ (Level_01..30)
+      Data/                      # Config/ (AppConfig, SupabaseConfig), Economy/, Monetization/ (AdMobConfig, StoreCatalog), TileDefinitions/, Levels/
       Prefabs/Tiles/             # Tile_Prototype.prefab & Tile_Gameplay.prefab
       Scenes/                    # Bootstrap.unity, MainMenu.unity, LevelMap.unity, Gameplay.unity, TileTest.unity
-      Scripts/                   # Modular asmdef systems (Core, Audio, Board, Tray, Matching, Boosters, Levels, Persistence, Economy, Analytics, Backend, Gameplay, Tiles, UI, Utilities, Editor)
+      Scripts/                   # Modular asmdef systems (Core, Audio, Board, Tray, Matching, Boosters, Levels, Persistence, Economy, Analytics, Backend, Monetization, Gameplay, Tiles, UI, Utilities, Editor)
       Settings/                  # URP Mobile & PC assets
       Tests/                     # EditMode & PlayMode automated tests
   Supabase/                      # Migrations, Edge Functions, config.toml, verification SQL, and deploy docs
+  Documentation/                 # Design and operational guides (`MONETIZATION.md`)
   Documentation/                 # Design, schema, monetization, and QA docs (as created)
 ```
 
@@ -39,6 +41,7 @@ TileExplorer/
 - **Milestone 2 (Core Gameplay):** Pure C# `BoardModel`, `TileAccessibilityService`, 7-slot `TrayModel`, `MatchResolver`, `BoosterService` (`Hint`, `Undo`, `Shuffle`, `Hammer`), `InputLockService`, `GameSessionController`, `ComponentPool<TileView>`, `TileCatalogSO`, `TrayView`, `GameplayHudView`, `PortraitCameraFitter`, and playable `Gameplay.unity` sandbox.
 - **Milestone 3 (Levels & Presentation):** `TileExplorer.Levels` + `TileExplorer.Audio`, 30 curated DFS-validated levels (`Beginner 1-10`, `Explorer 11-20`, `Adventurer 21-30`), `LocalLevelProgressService`, 8 procedural SFX clips, `MainMenu.unity`, 30-node `LevelMap.unity`, upgraded `Gameplay.unity` with Pause/Settings/Win/Loss overlays, and Android APK (`UnityProject/Builds/Android/TileExplorer.apk`).
 - **Milestone 4 (Persistence, Auth & Supabase Backend):** Provisioned dedicated Supabase project `nhyxxhqylcixbiewwxte` (`ap-south-1`), applied 2 Postgres migrations (11 RLS-enabled tables, 5 atomic `service_role`-only server RPCs, 30 published `game_levels`), verified live Postgres RLS/economy checks, added 5 Deno Edge Functions in `Supabase/functions/`, implemented `TileExplorer.Persistence` (v1->v2 migration, offline queue, monotonic merge), `TileExplorer.Economy`, `TileExplorer.Analytics`, `TileExplorer.Backend` (`UnityWebRequest` REST/Auth/Edge-Function client, `CloudRuntimeCoordinator`), `ProfileModalView` in `MainMenu.unity`, and enabled `android.permission.INTERNET`.
-- **Automated Tests:** EditMode (26/26 passed) & PlayMode (7/7 passed), plus rolled-back Postgres RLS/economy verification SQL (`ALL_RLS_AND_ECONOMY_CHECKS_PASSED`).
+- **Milestone 5 (Monetization, AdMob Abstractions, Store & Daily Rewards):** Applied Postgres migration `202611290003_monetization_rpcs.sql` (`rewarded_ad_coins`/`rewarded_ad_hint` daily caps, `server_verify_store_purchase`, `server_update_purchase_status`, `server_get_monetization_state`) + verified live DB checks (`ALL_RLS_AND_MONETIZATION_CHECKS_PASSED`), added Edge Functions `verify-purchase` and `entitlements`, implemented `TileExplorer.Monetization` (`AdMobConfigSO` with Google official test unit IDs, `AdFrequencyPolicy`, `AdManager`, `StoreProductCatalogSO`, `StorePurchaseService`, `DailyRewardsService`, `MonetizationCoordinator`), upgraded `VersionedSaveData` (`schemaVersion = 3`), added `ShopModalView`, `DailyRewardsModalView`, `TestAdOverlayView`, privacy/consent UI in `SettingsModalView`, and rewarded Continue / +50 Bonus Coins on `Gameplay.unity` + documented release integration in `Documentation/MONETIZATION.md`.
+- **Automated Tests:** EditMode (34/34 passed) & PlayMode (9/9 passed), plus rolled-back Postgres RLS & monetization SQL (`ALL_RLS_AND_MONETIZATION_CHECKS_PASSED`).
 - **Android APK Build:** `UnityProject/Builds/Android/TileExplorer.apk` (IL2CPP ARM64 build with `INTERNET` & `VIBRATE` permissions).
-- **Manual Supabase Dashboard / CLI Remaining Step:** Enable Guest Anonymous Sign-Ins & Manual Linking in Supabase Auth settings and deploy the 5 Edge Functions via `supabase functions deploy` (see `Supabase/README.md`).
+- **Manual Supabase / Store Remaining Steps:** Enable Guest Anonymous Sign-Ins & Manual Linking in Supabase Auth settings, deploy Edge Functions via `supabase functions deploy` (see `Supabase/README.md`), configure Google Play / App Store receipt secrets on Supabase, and import Google Mobile Ads Unity Plugin + Unity IAP prior to store submission (see `Documentation/MONETIZATION.md`).

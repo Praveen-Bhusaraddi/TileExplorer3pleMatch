@@ -16,6 +16,14 @@ namespace TileExplorer.Persistence
         string DisplayName { get; }
         int PendingOperationCount { get; }
         CloudSessionSnapshot CloudSession { get; }
+        bool RemoveAdsEntitled { get; }
+        bool PremiumPlusEntitled { get; }
+        string PremiumValidUntilUtc { get; }
+        string LastDailyClaimUtcDate { get; }
+        int DailyRewardStreakDay { get; }
+        int LevelsCompletedSinceInterstitial { get; }
+        string LastFullScreenAdUtc { get; }
+        bool PrivacyConsentRecorded { get; }
 
         void SetDisplayName(string name);
         void SetCloudSession(CloudSessionSnapshot session);
@@ -31,6 +39,36 @@ namespace TileExplorer.Persistence
             IReadOnlyList<LevelRecord> cloudRecords,
             string cloudDisplayName = null);
         void ApplyAuthoritativeCoins(int serverCoins);
+        void ApplyInventoryDelta(int coinDelta, int hintsDelta, int undosDelta, int shufflesDelta, int hammersDelta);
+        bool IsPremiumActive(DateTime utcNow);
+        bool IsAdFreeEffective(DateTime utcNow);
+        bool CanClaimDailyReward(DateTime utcNow);
+        int GetNextDailyRewardDay();
+        bool TryClaimDailyRewardOffline(
+            DateTime utcNow,
+            int coinsGranted,
+            int hintsGranted,
+            int shufflesGranted,
+            int hammersGranted,
+            out int claimedDay,
+            out string idempotencyKey);
+        bool TryGrantRewardedAdCoinsOffline(int coinsGranted, out string idempotencyKey);
+        bool TryGrantRewardedAdHintOffline(out string idempotencyKey);
+        void RecordAdPolicyProgress(int levelsCompletedSinceInterstitial, string lastFullScreenAdUtc);
+        void SetPrivacyConsentRecorded(bool consentGranted);
+        void ApplyAuthoritativeMonetizationState(
+            int serverCoins,
+            int serverHints,
+            int serverUndos,
+            int serverShuffles,
+            int serverHammers,
+            bool applyServerInventory,
+            bool removeAdsLifetime,
+            bool premiumPlus,
+            string premiumValidUntilUtc,
+            bool dailyClaimedToday,
+            int nextDailyDay,
+            DateTime utcNow);
     }
 
     /// <summary>
@@ -58,6 +96,14 @@ namespace TileExplorer.Persistence
         public bool HapticsEnabled => data.hapticsEnabled;
         public int PendingOperationCount => data.pendingOperations.Count;
         public CloudSessionSnapshot CloudSession => data.cloudSession;
+        public bool RemoveAdsEntitled => data.removeAdsEntitled;
+        public bool PremiumPlusEntitled => data.premiumPlusEntitled;
+        public string PremiumValidUntilUtc => data.premiumValidUntilUtc;
+        public string LastDailyClaimUtcDate => data.lastDailyClaimUtcDate;
+        public int DailyRewardStreakDay => data.dailyRewardStreakDay;
+        public int LevelsCompletedSinceInterstitial => data.levelsCompletedSinceInterstitial;
+        public string LastFullScreenAdUtc => data.lastFullScreenAdUtc;
+        public bool PrivacyConsentRecorded => data.privacyConsentRecorded;
 
         public LocalSaveService(
             Func<string> loadV2Callback = null,
@@ -174,13 +220,21 @@ namespace TileExplorer.Persistence
             bool keepHaptics = data.hapticsEnabled;
             CloudSessionSnapshot keepSession = data.cloudSession;
             string keepName = data.displayName;
+            bool keepRemoveAds = data.removeAdsEntitled;
+            bool keepPremium = data.premiumPlusEntitled;
+            string keepPremiumUntil = data.premiumValidUntilUtc;
+            bool keepConsent = data.privacyConsentRecorded;
 
             data = new VersionedSaveData
             {
                 audioEnabled = keepAudio,
                 hapticsEnabled = keepHaptics,
                 cloudSession = keepSession ?? new CloudSessionSnapshot(),
-                displayName = string.IsNullOrWhiteSpace(keepName) ? "Explorer" : keepName
+                displayName = string.IsNullOrWhiteSpace(keepName) ? "Explorer" : keepName,
+                removeAdsEntitled = keepRemoveAds,
+                premiumPlusEntitled = keepPremium,
+                premiumValidUntilUtc = keepPremiumUntil ?? string.Empty,
+                privacyConsentRecorded = keepConsent
             };
             Persist();
         }
@@ -337,6 +391,185 @@ namespace TileExplorer.Persistence
                 data.coins = serverCoins;
                 Persist();
             }
+        }
+
+        public void ApplyInventoryDelta(int coinDelta, int hintsDelta, int undosDelta, int shufflesDelta, int hammersDelta)
+        {
+            data.coins = Math.Max(0, data.coins + coinDelta);
+            data.hints = Math.Max(0, data.hints + hintsDelta);
+            data.undos = Math.Max(0, data.undos + undosDelta);
+            data.shuffles = Math.Max(0, data.shuffles + shufflesDelta);
+            data.hammers = Math.Max(0, data.hammers + hammersDelta);
+            Persist();
+        }
+
+        public bool IsPremiumActive(DateTime utcNow)
+        {
+            if (!data.premiumPlusEntitled)
+            {
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(data.premiumValidUntilUtc))
+            {
+                return true;
+            }
+
+            if (DateTimeOffset.TryParse(
+                data.premiumValidUntilUtc,
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal,
+                out DateTimeOffset validUntil))
+            {
+                return validUntil.UtcDateTime > utcNow;
+            }
+
+            return false;
+        }
+
+        public bool IsAdFreeEffective(DateTime utcNow)
+        {
+            return data.removeAdsEntitled || IsPremiumActive(utcNow);
+        }
+
+        public bool CanClaimDailyReward(DateTime utcNow)
+        {
+            string todayKey = utcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            return !string.Equals(data.lastDailyClaimUtcDate, todayKey, StringComparison.Ordinal);
+        }
+
+        public int GetNextDailyRewardDay()
+        {
+            int next = (Math.Max(0, data.dailyRewardStreakDay) % 7) + 1;
+            return next;
+        }
+
+        public bool TryClaimDailyRewardOffline(
+            DateTime utcNow,
+            int coinsGranted,
+            int hintsGranted,
+            int shufflesGranted,
+            int hammersGranted,
+            out int claimedDay,
+            out string idempotencyKey)
+        {
+            if (!CanClaimDailyReward(utcNow))
+            {
+                claimedDay = Math.Max(1, data.dailyRewardStreakDay);
+                idempotencyKey = string.Empty;
+                return false;
+            }
+
+            claimedDay = GetNextDailyRewardDay();
+            data.dailyRewardStreakDay = claimedDay;
+            data.lastDailyClaimUtcDate = utcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            data.coins = Math.Max(0, data.coins + Math.Max(0, coinsGranted));
+            data.hints = Math.Max(0, data.hints + Math.Max(0, hintsGranted));
+            data.shuffles = Math.Max(0, data.shuffles + Math.Max(0, shufflesGranted));
+            data.hammers = Math.Max(0, data.hammers + Math.Max(0, hammersGranted));
+
+            idempotencyKey = Guid.NewGuid().ToString("N");
+            data.pendingOperations.Add(new PendingSyncOperation
+            {
+                operationId = idempotencyKey,
+                operationType = SaveOperationType.DailyReward,
+                createdUtc = utcNow.ToString("O")
+            });
+
+            Persist();
+            return true;
+        }
+
+        public bool TryGrantRewardedAdCoinsOffline(int coinsGranted, out string idempotencyKey)
+        {
+            data.coins = Math.Max(0, data.coins + Math.Max(0, coinsGranted));
+            idempotencyKey = Guid.NewGuid().ToString("N");
+            data.pendingOperations.Add(new PendingSyncOperation
+            {
+                operationId = idempotencyKey,
+                operationType = SaveOperationType.GrantReward,
+                reason = "rewarded_ad_coins",
+                amount = Math.Max(0, coinsGranted),
+                createdUtc = DateTime.UtcNow.ToString("O")
+            });
+            Persist();
+            return true;
+        }
+
+        public bool TryGrantRewardedAdHintOffline(out string idempotencyKey)
+        {
+            data.hints = Math.Max(0, data.hints + 1);
+            idempotencyKey = Guid.NewGuid().ToString("N");
+            data.pendingOperations.Add(new PendingSyncOperation
+            {
+                operationId = idempotencyKey,
+                operationType = SaveOperationType.GrantReward,
+                reason = "rewarded_ad_hint",
+                amount = 1,
+                createdUtc = DateTime.UtcNow.ToString("O")
+            });
+            Persist();
+            return true;
+        }
+
+        public void RecordAdPolicyProgress(int levelsCompletedSinceInterstitial, string lastFullScreenAdUtc)
+        {
+            data.levelsCompletedSinceInterstitial = Math.Max(0, levelsCompletedSinceInterstitial);
+            if (!string.IsNullOrWhiteSpace(lastFullScreenAdUtc))
+            {
+                data.lastFullScreenAdUtc = lastFullScreenAdUtc;
+            }
+
+            Persist();
+        }
+
+        public void SetPrivacyConsentRecorded(bool consentGranted)
+        {
+            data.privacyConsentRecorded = consentGranted;
+            Persist();
+        }
+
+        public void ApplyAuthoritativeMonetizationState(
+            int serverCoins,
+            int serverHints,
+            int serverUndos,
+            int serverShuffles,
+            int serverHammers,
+            bool applyServerInventory,
+            bool removeAdsLifetime,
+            bool premiumPlus,
+            string premiumValidUntilUtc,
+            bool dailyClaimedToday,
+            int nextDailyDay,
+            DateTime utcNow)
+        {
+            if (applyServerInventory && data.pendingOperations.Count == 0)
+            {
+                if (serverCoins >= 0) data.coins = serverCoins;
+                if (serverHints >= 0) data.hints = serverHints;
+                if (serverUndos >= 0) data.undos = serverUndos;
+                if (serverShuffles >= 0) data.shuffles = serverShuffles;
+                if (serverHammers >= 0) data.hammers = serverHammers;
+            }
+
+            data.removeAdsEntitled = removeAdsLifetime;
+            data.premiumPlusEntitled = premiumPlus;
+            data.premiumValidUntilUtc = premiumValidUntilUtc ?? string.Empty;
+
+            if (dailyClaimedToday)
+            {
+                data.lastDailyClaimUtcDate = utcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            if (nextDailyDay >= 1 && nextDailyDay <= 7)
+            {
+                // Keep streak coherent with server's next reward day: previous claimed day is (nextDailyDay - 1) mod 7
+                data.dailyRewardStreakDay = dailyClaimedToday || nextDailyDay > 1
+                    ? ((nextDailyDay + 5) % 7) + 1
+                    : 0;
+            }
+
+            Persist();
         }
 
         private LevelRecord FindRecord(int levelNumber)
