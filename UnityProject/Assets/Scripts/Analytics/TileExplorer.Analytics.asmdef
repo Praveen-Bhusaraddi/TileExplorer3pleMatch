@@ -1,0 +1,16 @@
+{
+  "name": "TileExplorer.Analytics",
+  "rootNamespace": "TileExplorer.Analytics",
+  "references": [
+    "TileExplorer.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

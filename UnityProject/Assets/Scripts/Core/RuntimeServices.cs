@@ -8,6 +8,7 @@ namespace TileExplorer.Core
         private static IAudioService audio = new NullAudioService();
         private static IHapticsService haptics = new NullHapticsService();
         private static IGameStateController stateController = new GameStateController(GameState.Bootstrapping);
+        private static IAnalyticsService analytics = new NullAnalyticsService();
 
         public static IAudioService Audio
         {
@@ -25,6 +26,12 @@ namespace TileExplorer.Core
         {
             get => stateController;
             set => stateController = value ?? new GameStateController(GameState.Bootstrapping);
+        }
+
+        public static IAnalyticsService Analytics
+        {
+            get => analytics;
+            set => analytics = value ?? new NullAnalyticsService();
         }
     }
 }

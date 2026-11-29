@@ -1,0 +1,24 @@
+project_id = "nhyxxhqylcixbiewwxte"
+
+[api]
+enabled = true
+
+[auth]
+enabled = true
+enable_anonymous_sign_ins = true
+enable_manual_linking = true
+
+[functions.submit-level-result]
+verify_jwt = true
+
+[functions.spend-coins]
+verify_jwt = true
+
+[functions.grant-game-reward]
+verify_jwt = true
+
+[functions.claim-daily-reward]
+verify_jwt = true
+
+[functions.sync-progress]
+verify_jwt = true

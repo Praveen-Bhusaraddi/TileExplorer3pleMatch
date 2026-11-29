@@ -14,7 +14,12 @@
     "TileExplorer.Tiles",
     "TileExplorer.UI",
     "TileExplorer.Utilities",
-    "Unity.TextMeshPro"
+    "TileExplorer.Persistence",
+    "TileExplorer.Economy",
+    "TileExplorer.Analytics",
+    "TileExplorer.Backend",
+    "Unity.TextMeshPro",
+    "UnityEngine.UI"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

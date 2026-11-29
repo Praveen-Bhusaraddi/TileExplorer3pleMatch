@@ -8,6 +8,10 @@
     "TileExplorer.Levels",
     "TileExplorer.Tiles",
     "TileExplorer.Utilities",
+    "TileExplorer.Persistence",
+    "TileExplorer.Economy",
+    "TileExplorer.Analytics",
+    "TileExplorer.Backend",
     "Unity.TextMeshPro",
     "UnityEngine.UI"
   ],

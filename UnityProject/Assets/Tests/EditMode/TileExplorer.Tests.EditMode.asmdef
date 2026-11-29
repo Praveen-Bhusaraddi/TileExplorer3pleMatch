@@ -15,6 +15,10 @@
     "TileExplorer.Tiles",
     "TileExplorer.UI",
     "TileExplorer.Utilities",
+    "TileExplorer.Persistence",
+    "TileExplorer.Economy",
+    "TileExplorer.Analytics",
+    "TileExplorer.Backend",
     "TileExplorer.Editor",
     "Unity.TextMeshPro",
     "Unity.RenderPipelines.Universal.Runtime"

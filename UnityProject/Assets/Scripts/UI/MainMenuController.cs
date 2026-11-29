@@ -1,5 +1,7 @@
+using TileExplorer.Backend;
 using TileExplorer.Core;
 using TileExplorer.Levels;
+using TileExplorer.Persistence;
 using TileExplorer.Tiles;
 using TMPro;
 using UnityEngine;
@@ -25,7 +27,10 @@ namespace TileExplorer.UI
         [SerializeField] private TMP_Text playButtonLabel;
         [SerializeField] private Button levelMapButton;
         [SerializeField] private Button settingsButton;
+        [SerializeField] private Button profileButton;
+        [SerializeField] private TMP_Text profileButtonLabel;
         [SerializeField] private SettingsModalView settingsModal;
+        [SerializeField] private ProfileModalView profileModal;
 
         [Header("Decorative Showcase")]
         [SerializeField] private Transform[] showcaseTiles;
@@ -40,11 +45,23 @@ namespace TileExplorer.UI
             if (playButton != null) playButton.onClick.AddListener(HandlePlayClicked);
             if (levelMapButton != null) levelMapButton.onClick.AddListener(HandleLevelMapClicked);
             if (settingsButton != null) settingsButton.onClick.AddListener(HandleSettingsClicked);
+            if (profileButton != null) profileButton.onClick.AddListener(HandleProfileClicked);
             if (settingsModal != null) settingsModal.ProgressReset += RefreshSummary;
+            if (profileModal != null) profileModal.ProfileUpdated += RefreshSummary;
         }
 
         private void Start()
         {
+            if (CloudRuntimeCoordinator.Current != null)
+            {
+                CloudRuntimeCoordinator.Current.EnsureInitialized();
+                CloudRuntimeCoordinator.Current.StateChanged += RefreshSummary;
+            }
+            else if (!LevelSessionBridge.HasProgressInstance)
+            {
+                LevelSessionBridge.Progress = new LocalSaveService();
+            }
+
             RuntimeServices.StateController.TryTransitionTo(GameState.MainMenu);
             SyncAudioAndHapticsFromProgress();
             BindShowcaseTileColors();
@@ -102,7 +119,13 @@ namespace TileExplorer.UI
             if (playButton != null) playButton.onClick.RemoveAllListeners();
             if (levelMapButton != null) levelMapButton.onClick.RemoveAllListeners();
             if (settingsButton != null) settingsButton.onClick.RemoveAllListeners();
+            if (profileButton != null) profileButton.onClick.RemoveAllListeners();
             if (settingsModal != null) settingsModal.ProgressReset -= RefreshSummary;
+            if (profileModal != null) profileModal.ProfileUpdated -= RefreshSummary;
+            if (CloudRuntimeCoordinator.Current != null)
+            {
+                CloudRuntimeCoordinator.Current.StateChanged -= RefreshSummary;
+            }
         }
 
         public void RefreshSummary()
@@ -136,6 +159,22 @@ namespace TileExplorer.UI
                     ? "Chapter 1: Meadow Garden"
                     : (currentLevel <= 20 ? "Chapter 2: Amber Courtyard" : "Chapter 3: Royal Vault");
                 stageSummaryLabel.text = chapter;
+            }
+
+            if (profileButtonLabel != null)
+            {
+                if (progress is ILocalSaveService save)
+                {
+                    int pending = save.PendingOperationCount;
+                    string cloudBadge = save.CloudSession != null && save.CloudSession.HasSession
+                        ? (pending > 0 ? $"Sync ({pending})" : "Cloud")
+                        : (pending > 0 ? $"Local ({pending})" : "Profile");
+                    profileButtonLabel.text = $"{save.DisplayName} • {cloudBadge}";
+                }
+                else
+                {
+                    profileButtonLabel.text = "Profile & Sync";
+                }
             }
         }
 
@@ -174,6 +213,15 @@ namespace TileExplorer.UI
             if (settingsModal != null)
             {
                 settingsModal.Show();
+            }
+        }
+
+        private void HandleProfileClicked()
+        {
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            if (profileModal != null)
+            {
+                profileModal.Show();
             }
         }
     }

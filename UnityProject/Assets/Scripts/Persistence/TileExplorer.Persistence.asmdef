@@ -1,0 +1,17 @@
+{
+  "name": "TileExplorer.Persistence",
+  "rootNamespace": "TileExplorer.Persistence",
+  "references": [
+    "TileExplorer.Core",
+    "TileExplorer.Levels"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

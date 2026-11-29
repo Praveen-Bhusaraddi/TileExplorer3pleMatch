@@ -1,11 +1,13 @@
 using System.Collections;
 using System.Collections.Generic;
 using TileExplorer.Audio;
+using TileExplorer.Backend;
 using TileExplorer.Board;
 using TileExplorer.Boosters;
 using TileExplorer.Core;
 using TileExplorer.Levels;
 using TileExplorer.Matching;
+using TileExplorer.Persistence;
 using TileExplorer.Tiles;
 using TileExplorer.UI;
 using TileExplorer.Utilities;
@@ -126,6 +128,15 @@ namespace TileExplorer.Gameplay
 
         private void Start()
         {
+            if (CloudRuntimeCoordinator.Current != null)
+            {
+                CloudRuntimeCoordinator.Current.EnsureInitialized();
+            }
+            else if (!LevelSessionBridge.HasProgressInstance)
+            {
+                LevelSessionBridge.Progress = new LocalSaveService();
+            }
+
             if (session != null)
             {
                 return;
@@ -222,6 +233,11 @@ namespace TileExplorer.Gameplay
             session = new GameSessionController(board, randomProvider: new SeededRandomProvider());
             session.OutcomeReached += HandleOutcomeReached;
             RuntimeServices.StateController.TryTransitionTo(GameState.Playing);
+            RuntimeServices.Analytics?.TrackEvent(AnalyticsEventNames.LevelStart, new Dictionary<string, string>
+            {
+                { "level", ActiveLevelNumber.ToString() },
+                { "tile_count", ActiveLevelTileCount.ToString() }
+            });
 
             SpawnBoardViews();
             RefreshBoardAccessibilityAndHud();
@@ -447,6 +463,7 @@ namespace TileExplorer.Gameplay
 
             RuntimeServices.Audio.PlaySfx(AudioCueId.BoosterUse);
             RuntimeServices.Haptics.Trigger(HapticStrength.Light);
+            TrackBoosterUsedAnalytics("hint");
             ClearHintHighlight();
             activeHintTileId = hint.SuggestedInstanceId;
             if (boardViewsById.TryGetValue(activeHintTileId, out TileView hintView))
@@ -473,6 +490,7 @@ namespace TileExplorer.Gameplay
 
             RuntimeServices.Audio.PlaySfx(AudioCueId.BoosterUse);
             RuntimeServices.Haptics.Trigger(HapticStrength.Light);
+            TrackBoosterUsedAnalytics("undo");
             StartCoroutine(AnimateUndoSequence(undo, animationGeneration));
         }
 
@@ -533,6 +551,7 @@ namespace TileExplorer.Gameplay
 
             RuntimeServices.Audio.PlaySfx(AudioCueId.BoosterUse);
             RuntimeServices.Haptics.Trigger(HapticStrength.Medium);
+            TrackBoosterUsedAnalytics("shuffle");
             StartCoroutine(AnimateShuffleSequence(animationGeneration));
         }
 
@@ -594,6 +613,7 @@ namespace TileExplorer.Gameplay
 
             RuntimeServices.Audio.PlaySfx(AudioCueId.BoosterUse);
             RuntimeServices.Haptics.Trigger(HapticStrength.Medium);
+            TrackBoosterUsedAnalytics("hammer");
             StartCoroutine(AnimateHammerSequence(hammer, animationGeneration));
         }
 
@@ -786,16 +806,38 @@ namespace TileExplorer.Gameplay
                     RuntimeServices.StateController.TryTransitionTo(GameState.LevelComplete);
                     RuntimeServices.Audio.PlaySfx(AudioCueId.LevelWin);
                     RuntimeServices.Haptics.Trigger(HapticStrength.Success);
+                    RuntimeServices.Analytics?.TrackEvent(AnalyticsEventNames.LevelComplete, new Dictionary<string, string>
+                    {
+                        { "level", ActiveLevelNumber.ToString() },
+                        { "stars", stars.ToString() },
+                        { "moves", session.MoveCount.ToString() }
+                    });
                 }
                 else
                 {
                     RuntimeServices.StateController.TryTransitionTo(GameState.LevelFailed);
                     RuntimeServices.Audio.PlaySfx(AudioCueId.LevelLose);
                     RuntimeServices.Haptics.Trigger(HapticStrength.Failure);
+                    RuntimeServices.Analytics?.TrackEvent(AnalyticsEventNames.LevelFailed, new Dictionary<string, string>
+                    {
+                        { "level", ActiveLevelNumber.ToString() },
+                        { "moves", session.MoveCount.ToString() }
+                    });
                 }
+
+                CloudRuntimeCoordinator.Current?.TriggerBackgroundSync();
             }
 
             hudView.ShowOutcome(won, session.MoveCount, stars, coinReward, hasNext);
+        }
+
+        private void TrackBoosterUsedAnalytics(string boosterName)
+        {
+            RuntimeServices.Analytics?.TrackEvent(AnalyticsEventNames.BoosterUsed, new Dictionary<string, string>
+            {
+                { "level", ActiveLevelNumber.ToString() },
+                { "booster", boosterName }
+            });
         }
 
         private void SetHammerTargetingMode(bool active)

@@ -1,0 +1,19 @@
+{
+  "name": "TileExplorer.Economy",
+  "rootNamespace": "TileExplorer.Economy",
+  "references": [
+    "TileExplorer.Core",
+    "TileExplorer.Boosters",
+    "TileExplorer.Levels",
+    "TileExplorer.Persistence"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

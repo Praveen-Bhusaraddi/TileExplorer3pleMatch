@@ -7,6 +7,7 @@ namespace TileExplorer.Levels
     {
         private static ILevelProgressService progressService;
 
+        public static bool HasProgressInstance => progressService != null;
         public static int SelectedLevelNumber { get; set; } = -1;
         public static LevelCatalogSO ActiveCatalog { get; set; }
 

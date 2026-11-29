@@ -1,0 +1,20 @@
+{
+  "name": "TileExplorer.Backend",
+  "rootNamespace": "TileExplorer.Backend",
+  "references": [
+    "TileExplorer.Core",
+    "TileExplorer.Levels",
+    "TileExplorer.Persistence",
+    "TileExplorer.Economy",
+    "TileExplorer.Analytics"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

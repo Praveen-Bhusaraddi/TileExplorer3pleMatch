@@ -2,6 +2,17 @@
 
 All notable milestone progress for **Tile Explorer -- 3ple Match** will be documented in this file.
 
+## [0.4.0] - Milestone 4 (Completed)
+
+- Provisioned dedicated Supabase project `TileExplorer` (`nhyxxhqylcixbiewwxte`, region `ap-south-1`) and documented setup & Edge Function CLI deployment in `Supabase/README.md`.
+- Applied Postgres migrations (`202611290001_initial_schema.sql`, `202611290002_server_rpcs_and_levels.sql`) establishing 11 RLS-protected tables (`(select auth.uid()) = user_id`), least-privilege client grants, 5 atomic idempotent `service_role`-only RPCs (`server_submit_level_result`, `server_spend_coins`, `server_grant_game_reward`, `server_claim_daily_reward`, `server_sync_progress`), `on_auth_user_created` starter balance trigger, and 30 published `game_levels` rows.
+- Verified Postgres security via Supabase Security Advisor (zero lints) and `Supabase/tests/rls_and_security_verification.sql` (`ALL_RLS_AND_ECONOMY_CHECKS_PASSED`).
+- Created 5 Deno Edge Functions (`submit-level-result`, `spend-coins`, `grant-game-reward`, `claim-daily-reward`, `sync-progress`) plus shared `_shared/edgeAuth.ts` under `Supabase/functions/` (queued for CLI deployment).
+- Implemented versioned local-first persistence (`TileExplorer.Persistence`: `VersionedSaveData` v2, `SaveMigrationService` v1->v2, `LocalSaveService` with queued offline operations and monotonic `ReconcileFromCloud`), `TileExplorer.Economy` (`EconomyConfigSO`, `EconomyService`), and `TileExplorer.Analytics` (`AnalyticsBufferService`, hooked into `GameplaySceneController`).
+- Implemented lightweight IL2CPP-safe `TileExplorer.Backend` over `UnityWebRequest` (`SupabaseConfigSO` rejecting secret/service_role keys, `IHttpTransport` / `UnityWebRequestTransport`, `SupabaseBackendClient`, `SupabaseAuthService`, `CloudSyncService`, `CloudRuntimeCoordinator`).
+- Added `ProfileModalView` overlay and `ProfileSyncButton` in `MainMenu.unity`, `Assets/Data/Config/SupabaseConfig.asset`, `Assets/Data/Economy/EconomyConfig.asset`, and enabled `PlayerSettings.Android.forceInternetPermission`.
+- Verified with EditMode (26/26 passed), PlayMode (7/7 passed), and Android IL2CPP ARM64 APK build (`Builds/Android/TileExplorer.apk`, verified `android.permission.INTERNET` and `libil2cpp.so`).
+
 ## [0.3.0] - Milestone 3 (Completed)
 
 - Built `TileExplorer.Levels` assembly: `DifficultyStage` (`Beginner 1-10`, `Explorer 11-20`, `Adventurer 21-30`), `LevelDefinitionSO`, `LevelCatalogSO`, `CuratedLevelPackBuilder`, deterministic DFS forward solvability `LevelValidator`, `ILevelProgressService` / `LocalLevelProgressService`, and `LevelSessionBridge`.
