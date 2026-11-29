@@ -1,0 +1,17 @@
+{
+  "name": "TileExplorer.Tray",
+  "rootNamespace": "TileExplorer.Tray",
+  "references": [
+    "TileExplorer.Core",
+    "TileExplorer.Board"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

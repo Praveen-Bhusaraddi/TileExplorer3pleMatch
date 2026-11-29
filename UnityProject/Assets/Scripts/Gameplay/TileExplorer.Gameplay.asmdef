@@ -1,0 +1,26 @@
+{
+  "name": "TileExplorer.Gameplay",
+  "rootNamespace": "TileExplorer.Gameplay",
+  "references": [
+    "TileExplorer.Core",
+    "TileExplorer.Board",
+    "TileExplorer.Tray",
+    "TileExplorer.Matching",
+    "TileExplorer.Boosters",
+    "TileExplorer.Tiles",
+    "TileExplorer.UI",
+    "TileExplorer.Utilities",
+    "Unity.InputSystem",
+    "Unity.TextMeshPro",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

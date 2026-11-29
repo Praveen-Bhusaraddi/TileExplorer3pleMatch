@@ -1,0 +1,151 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TileExplorer.UI
+{
+    /// <summary>
+    /// Responsive SafeArea HUD view for Milestone 2 gameplay sandbox (boosters, counters, win/loss overlay).
+    /// </summary>
+    public sealed class GameplayHudView : MonoBehaviour
+    {
+        [Header("Top HUD")]
+        [SerializeField]
+        private TMP_Text levelTitleLabel;
+
+        [SerializeField]
+        private TMP_Text progressLabel;
+
+        [SerializeField]
+        private Button restartButton;
+
+        [Header("Hammer Targeting Banner")]
+        [SerializeField]
+        private GameObject hammerBannerRoot;
+
+        [SerializeField]
+        private TMP_Text hammerBannerLabel;
+
+        [Header("Booster Buttons")]
+        [SerializeField]
+        private Button hintButton;
+
+        [SerializeField]
+        private Button undoButton;
+
+        [SerializeField]
+        private Button shuffleButton;
+
+        [SerializeField]
+        private Button hammerButton;
+
+        [Header("Outcome Overlay")]
+        [SerializeField]
+        private GameObject outcomeOverlayRoot;
+
+        [SerializeField]
+        private TMP_Text outcomeTitleLabel;
+
+        [SerializeField]
+        private TMP_Text outcomeDetailLabel;
+
+        [SerializeField]
+        private Button playAgainButton;
+
+        public event Action HintClicked;
+        public event Action UndoClicked;
+        public event Action ShuffleClicked;
+        public event Action HammerClicked;
+        public event Action RestartClicked;
+
+        private void Awake()
+        {
+            if (hintButton != null) hintButton.onClick.AddListener(() => HintClicked?.Invoke());
+            if (undoButton != null) undoButton.onClick.AddListener(() => UndoClicked?.Invoke());
+            if (shuffleButton != null) shuffleButton.onClick.AddListener(() => ShuffleClicked?.Invoke());
+            if (hammerButton != null) hammerButton.onClick.AddListener(() => HammerClicked?.Invoke());
+            if (restartButton != null) restartButton.onClick.AddListener(() => RestartClicked?.Invoke());
+            if (playAgainButton != null) playAgainButton.onClick.AddListener(() => RestartClicked?.Invoke());
+
+            HideOutcome();
+            SetHammerTargetingMode(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (hintButton != null) hintButton.onClick.RemoveAllListeners();
+            if (undoButton != null) undoButton.onClick.RemoveAllListeners();
+            if (shuffleButton != null) shuffleButton.onClick.RemoveAllListeners();
+            if (hammerButton != null) hammerButton.onClick.RemoveAllListeners();
+            if (restartButton != null) restartButton.onClick.RemoveAllListeners();
+            if (playAgainButton != null) playAgainButton.onClick.RemoveAllListeners();
+        }
+
+        public void SetHeader(string title, int remainingBoardTiles, int moveCount)
+        {
+            if (levelTitleLabel != null)
+            {
+                levelTitleLabel.text = title;
+            }
+
+            if (progressLabel != null)
+            {
+                progressLabel.text = $"Tiles left: {remainingBoardTiles}   |   Moves: {moveCount}";
+            }
+        }
+
+        public void UpdateBoosterInteractability(bool canInteract, bool canUndo, bool canShuffle, bool canHammer)
+        {
+            if (hintButton != null) hintButton.interactable = canInteract;
+            if (undoButton != null) undoButton.interactable = canInteract && canUndo;
+            if (shuffleButton != null) shuffleButton.interactable = canInteract && canShuffle;
+            if (hammerButton != null) hammerButton.interactable = canInteract && canHammer;
+        }
+
+        public void SetHammerTargetingMode(bool active)
+        {
+            if (hammerBannerRoot != null)
+            {
+                hammerBannerRoot.SetActive(active);
+            }
+
+            if (active && hammerBannerLabel != null)
+            {
+                hammerBannerLabel.text = "HAMMER READY: Tap any unlocked tile to smash its trio (tap Hammer to cancel)";
+            }
+        }
+
+        public void ShowOutcome(bool victory, int moveCount)
+        {
+            SetHammerTargetingMode(false);
+            if (outcomeOverlayRoot != null)
+            {
+                outcomeOverlayRoot.SetActive(true);
+            }
+
+            if (outcomeTitleLabel != null)
+            {
+                outcomeTitleLabel.text = victory ? "Level Cleared!" : "Tray Full!";
+                outcomeTitleLabel.color = victory
+                    ? new Color(0.25f, 0.85f, 0.45f, 1f)
+                    : new Color(0.95f, 0.40f, 0.36f, 1f);
+            }
+
+            if (outcomeDetailLabel != null)
+            {
+                outcomeDetailLabel.text = victory
+                    ? $"All triples matched in {moveCount} moves."
+                    : $"All 7 tray slots filled after {moveCount} moves.";
+            }
+        }
+
+        public void HideOutcome()
+        {
+            if (outcomeOverlayRoot != null)
+            {
+                outcomeOverlayRoot.SetActive(false);
+            }
+        }
+    }
+}

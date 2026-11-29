@@ -1,0 +1,31 @@
+{
+  "name": "TileExplorer.Editor",
+  "rootNamespace": "TileExplorer.Editor",
+  "references": [
+    "TileExplorer.Core",
+    "TileExplorer.Board",
+    "TileExplorer.Tray",
+    "TileExplorer.Matching",
+    "TileExplorer.Boosters",
+    "TileExplorer.Gameplay",
+    "TileExplorer.Tiles",
+    "TileExplorer.UI",
+    "TileExplorer.Utilities",
+    "Unity.InputSystem",
+    "Unity.TextMeshPro",
+    "UnityEngine.UI",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

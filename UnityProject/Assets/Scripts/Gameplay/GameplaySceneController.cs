@@ -1,0 +1,668 @@
+using System.Collections;
+using System.Collections.Generic;
+using TileExplorer.Board;
+using TileExplorer.Boosters;
+using TileExplorer.Matching;
+using TileExplorer.Tiles;
+using TileExplorer.UI;
+using TileExplorer.Utilities;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+
+namespace TileExplorer.Gameplay
+{
+    /// <summary>
+    /// Connects the pure C# GameSessionController to pooled 3D TileViews, TrayView, Input System, and SafeArea HUD.
+    /// </summary>
+    public sealed class GameplaySceneController : MonoBehaviour
+    {
+        [Header("Scene References")]
+        [SerializeField]
+        private Camera mainCamera;
+
+        [SerializeField]
+        private Transform boardOriginTransform;
+
+        [SerializeField]
+        private TrayView trayView;
+
+        [SerializeField]
+        private GameplayHudView hudView;
+
+        [Header("Assets & Pooling")]
+        [SerializeField]
+        private GameObject tilePrefab;
+
+        [SerializeField]
+        private TileCatalogSO tileCatalog;
+
+        [SerializeField]
+        private LayerMask tileLayerMask = ~0;
+
+        [Header("Animation Timings")]
+        [SerializeField, Min(0.05f)]
+        private float flyToTrayDuration = 0.22f;
+
+        [SerializeField, Min(0.05f)]
+        private float matchPopDuration = 0.20f;
+
+        [SerializeField, Min(0.05f)]
+        private float undoReturnDuration = 0.22f;
+
+        private readonly RaycastHit[] raycastBuffer = new RaycastHit[1];
+        private readonly Dictionary<int, TileView> boardViewsById = new Dictionary<int, TileView>(32);
+        private readonly List<BoardTileState> activeBoardBuffer = new List<BoardTileState>(32);
+
+        private ComponentPool<TileView> tilePool;
+        private Transform poolContainer;
+        private GameSessionController session;
+        private InputAction pointerPressAction;
+        private InputAction pointerPositionAction;
+
+        private bool hammerTargetingActive;
+        private int activeHintTileId = -1;
+        private int animationGeneration;
+
+        public GameSessionController Session => session;
+
+        private void Awake()
+        {
+            if (mainCamera == null)
+            {
+                mainCamera = Camera.main;
+            }
+
+            var poolRootGo = new GameObject("TilePool");
+            poolRootGo.transform.SetParent(transform, false);
+            poolContainer = poolRootGo.transform;
+
+            TileView tileViewPrefab = tilePrefab != null ? tilePrefab.GetComponent<TileView>() : null;
+            if (tileViewPrefab != null)
+            {
+                tilePool = new ComponentPool<TileView>(
+                    tileViewPrefab,
+                    poolContainer,
+                    prewarmCount: 27,
+                    onRelease: v => v.ResetForPool());
+            }
+
+            if (trayView != null)
+            {
+                trayView.ConfigureDefaultAnchorsIfMissing();
+            }
+
+            pointerPressAction = new InputAction("GameplayTapPress", InputActionType.Button, "<Pointer>/press");
+            pointerPositionAction = new InputAction("GameplayTapPos", InputActionType.Value, "<Pointer>/position");
+
+            SubscribeHud();
+        }
+
+        private void Start()
+        {
+            if (session == null)
+            {
+                StartSandboxLevel();
+            }
+        }
+
+        private void OnEnable()
+        {
+            pointerPressAction?.Enable();
+            pointerPositionAction?.Enable();
+        }
+
+        private void OnDisable()
+        {
+            pointerPressAction?.Disable();
+            pointerPositionAction?.Disable();
+        }
+
+        private void Update()
+        {
+            if (pointerPressAction != null && pointerPressAction.WasPressedThisFrame())
+            {
+                HandlePointerPressed();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            UnsubscribeHud();
+            pointerPressAction?.Dispose();
+            pointerPositionAction?.Dispose();
+        }
+
+        public void StartSandboxLevel(IReadOnlyList<TilePlacement> customPlacements = null)
+        {
+            animationGeneration++;
+            StopAllCoroutines();
+            ClearAllActiveViews();
+            SetHammerTargetingMode(false);
+            activeHintTileId = -1;
+
+            IReadOnlyList<TilePlacement> placements = customPlacements ?? GameplaySandboxLevelProvider.CreateDefaultSandboxPlacements();
+            var board = new BoardModel(placements);
+            session = new GameSessionController(board, randomProvider: new SeededRandomProvider());
+            session.OutcomeReached += HandleOutcomeReached;
+
+            SpawnBoardViews();
+            RefreshBoardAccessibilityAndHud();
+        }
+
+        private void SubscribeHud()
+        {
+            if (hudView == null)
+            {
+                return;
+            }
+
+            hudView.HintClicked += HandleHintClicked;
+            hudView.UndoClicked += HandleUndoClicked;
+            hudView.ShuffleClicked += HandleShuffleClicked;
+            hudView.HammerClicked += HandleHammerClicked;
+            hudView.RestartClicked += HandleRestartClicked;
+        }
+
+        private void UnsubscribeHud()
+        {
+            if (hudView == null)
+            {
+                return;
+            }
+
+            hudView.HintClicked -= HandleHintClicked;
+            hudView.UndoClicked -= HandleUndoClicked;
+            hudView.ShuffleClicked -= HandleShuffleClicked;
+            hudView.HammerClicked -= HandleHammerClicked;
+            hudView.RestartClicked -= HandleRestartClicked;
+        }
+
+        private void SpawnBoardViews()
+        {
+            if (tilePool == null)
+            {
+                Debug.LogError("[GameplaySceneController] Cannot spawn board tiles because tilePrefab is missing.");
+                return;
+            }
+
+            Vector3 origin = boardOriginTransform != null ? boardOriginTransform.position : Vector3.zero;
+            IReadOnlyList<BoardTileState> allTiles = session.Board.AllTiles;
+
+            for (int i = 0; i < allTiles.Count; i++)
+            {
+                BoardTileState state = allTiles[i];
+                if (!state.IsOnBoard)
+                {
+                    continue;
+                }
+
+                TileView view = tilePool.Get(boardOriginTransform);
+                TileDefinitionSO def = tileCatalog != null ? tileCatalog.GetOrDefault(state.TypeId.Value) : null;
+                view.Bind(state.InstanceId, def);
+                view.transform.position = BoardCoordinateMapper.ToWorldPosition(state, origin);
+                view.transform.rotation = Quaternion.identity;
+                boardViewsById[state.InstanceId] = view;
+            }
+        }
+
+        private void HandlePointerPressed()
+        {
+            if (session == null || session.IsGameOver || session.InputLock.IsLocked || mainCamera == null || pointerPositionAction == null)
+            {
+                return;
+            }
+
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            {
+                return;
+            }
+
+            Vector2 screenPos = pointerPositionAction.ReadValue<Vector2>();
+            Ray ray = mainCamera.ScreenPointToRay(screenPos);
+            int hits = Physics.RaycastNonAlloc(ray, raycastBuffer, 100f, tileLayerMask, QueryTriggerInteraction.Ignore);
+            if (hits == 0)
+            {
+                return;
+            }
+
+            TileView tappedView = raycastBuffer[0].collider.GetComponentInParent<TileView>();
+            if (tappedView == null || !boardViewsById.ContainsKey(tappedView.InstanceId))
+            {
+                return;
+            }
+
+            if (hammerTargetingActive)
+            {
+                ExecuteHammerOnTile(tappedView.InstanceId);
+                return;
+            }
+
+            SelectBoardTile(tappedView.InstanceId);
+        }
+
+        private void SelectBoardTile(int instanceId)
+        {
+            TileSelectResult result = session.TrySelectTile(instanceId);
+            if (!result.Accepted)
+            {
+                return;
+            }
+
+            ClearHintHighlight();
+            StartCoroutine(AnimateTileSelectionSequence(result, animationGeneration));
+        }
+
+        private IEnumerator AnimateTileSelectionSequence(TileSelectResult result, int expectedGeneration)
+        {
+            using (session.InputLock.Acquire())
+            {
+                RefreshHudInteractability();
+
+                if (boardViewsById.TryGetValue(result.SelectedInstanceId, out TileView selectedView))
+                {
+                    boardViewsById.Remove(result.SelectedInstanceId);
+                    selectedView.SetInTrayState();
+                    trayView.RegisterTileView(selectedView);
+
+                    Vector3 flyTarget = trayView.GetSlotWorldPosition(result.TrayInsertIndex);
+                    bool flyFinished = false;
+                    selectedView.AnimateMoveTo(
+                        flyTarget,
+                        trayView.transform.rotation,
+                        trayView.TrayTileScale,
+                        flyToTrayDuration,
+                        arcHeight: 0.42f,
+                        onComplete: () => flyFinished = true);
+
+                    if (!result.MatchResult.HasMatch)
+                    {
+                        trayView.SyncAllSlotPositions(session.Tray.Entries, flyToTrayDuration * 0.75f, result.SelectedInstanceId);
+                    }
+
+                    RefreshBoardAccessibilityAndHud();
+
+                    while (!flyFinished)
+                    {
+                        if (expectedGeneration != animationGeneration) yield break;
+                        yield return null;
+                    }
+                }
+                else
+                {
+                    RefreshBoardAccessibilityAndHud();
+                }
+
+                if (result.MatchResult.HasMatch)
+                {
+                    yield return AnimateMatchedTriple(result.MatchResult, expectedGeneration);
+                    if (expectedGeneration != animationGeneration) yield break;
+                    trayView.SyncAllSlotPositions(session.Tray.Entries, 0.14f);
+                    yield return new WaitForSeconds(0.14f);
+                }
+            }
+
+            if (expectedGeneration == animationGeneration)
+            {
+                RefreshBoardAccessibilityAndHud();
+                PresentOutcomeIfGameOver();
+            }
+        }
+
+        private IEnumerator AnimateMatchedTriple(MatchResolutionResult match, int expectedGeneration)
+        {
+            int[] ids = { match.FirstInstanceId, match.SecondInstanceId, match.ThirdInstanceId };
+            int pendingPops = 0;
+
+            for (int i = 0; i < ids.Length; i++)
+            {
+                if (!trayView.TryTakeTileView(ids[i], out TileView matchedView) || matchedView == null)
+                {
+                    continue;
+                }
+
+                pendingPops++;
+                TileView captured = matchedView;
+                captured.PlayMatchPop(matchPopDuration, () =>
+                {
+                    pendingPops--;
+                    tilePool?.Release(captured);
+                });
+            }
+
+            while (pendingPops > 0)
+            {
+                if (expectedGeneration != animationGeneration) yield break;
+                yield return null;
+            }
+        }
+
+        private void HandleHintClicked()
+        {
+            if (session == null || session.IsGameOver || session.InputLock.IsLocked)
+            {
+                return;
+            }
+
+            SetHammerTargetingMode(false);
+            HintResult hint = session.TryUseHint();
+            if (!hint.Success)
+            {
+                return;
+            }
+
+            ClearHintHighlight();
+            activeHintTileId = hint.SuggestedInstanceId;
+            if (boardViewsById.TryGetValue(activeHintTileId, out TileView hintView))
+            {
+                hintView.SetHintHighlight(true);
+            }
+        }
+
+        private void HandleUndoClicked()
+        {
+            if (session == null || session.IsGameOver || session.InputLock.IsLocked)
+            {
+                return;
+            }
+
+            SetHammerTargetingMode(false);
+            ClearHintHighlight();
+
+            UndoResult undo = session.TryUseUndo();
+            if (!undo.Success)
+            {
+                return;
+            }
+
+            StartCoroutine(AnimateUndoSequence(undo, animationGeneration));
+        }
+
+        private IEnumerator AnimateUndoSequence(UndoResult undo, int expectedGeneration)
+        {
+            using (session.InputLock.Acquire())
+            {
+                RefreshHudInteractability();
+
+                if (trayView.TryTakeTileView(undo.RestoredInstanceId, out TileView restoredView)
+                    && session.Board.TryGetTile(undo.RestoredInstanceId, out BoardTileState tileState))
+                {
+                    Vector3 origin = boardOriginTransform != null ? boardOriginTransform.position : Vector3.zero;
+                    Vector3 boardPos = BoardCoordinateMapper.ToWorldPosition(tileState, origin);
+                    boardViewsById[undo.RestoredInstanceId] = restoredView;
+
+                    bool finished = false;
+                    restoredView.AnimateMoveTo(
+                        boardPos,
+                        Quaternion.identity,
+                        Vector3.one,
+                        undoReturnDuration,
+                        arcHeight: 0.38f,
+                        onComplete: () => finished = true);
+
+                    trayView.SyncAllSlotPositions(session.Tray.Entries, 0.16f);
+                    RefreshBoardAccessibilityAndHud();
+
+                    while (!finished)
+                    {
+                        if (expectedGeneration != animationGeneration) yield break;
+                        yield return null;
+                    }
+                }
+            }
+
+            if (expectedGeneration == animationGeneration)
+            {
+                RefreshBoardAccessibilityAndHud();
+            }
+        }
+
+        private void HandleShuffleClicked()
+        {
+            if (session == null || session.IsGameOver || session.InputLock.IsLocked)
+            {
+                return;
+            }
+
+            SetHammerTargetingMode(false);
+            ClearHintHighlight();
+
+            ShuffleResult result = session.TryUseShuffle();
+            if (!result.Success)
+            {
+                return;
+            }
+
+            StartCoroutine(AnimateShuffleSequence(animationGeneration));
+        }
+
+        private IEnumerator AnimateShuffleSequence(int expectedGeneration)
+        {
+            using (session.InputLock.Acquire())
+            {
+                RefreshHudInteractability();
+                session.Board.GetActiveTiles(activeBoardBuffer);
+
+                int pending = 0;
+                for (int i = 0; i < activeBoardBuffer.Count; i++)
+                {
+                    BoardTileState state = activeBoardBuffer[i];
+                    if (!boardViewsById.TryGetValue(state.InstanceId, out TileView view))
+                    {
+                        continue;
+                    }
+
+                    TileDefinitionSO def = tileCatalog != null ? tileCatalog.GetOrDefault(state.TypeId.Value) : null;
+                    view.ApplyDefinition(def);
+                    pending++;
+                    view.PlayShuffleAnimation(0.28f, () => pending--);
+                }
+
+                while (pending > 0)
+                {
+                    if (expectedGeneration != animationGeneration) yield break;
+                    yield return null;
+                }
+            }
+
+            if (expectedGeneration == animationGeneration)
+            {
+                RefreshBoardAccessibilityAndHud();
+            }
+        }
+
+        private void HandleHammerClicked()
+        {
+            if (session == null || session.IsGameOver || session.InputLock.IsLocked)
+            {
+                return;
+            }
+
+            ClearHintHighlight();
+            SetHammerTargetingMode(!hammerTargetingActive);
+        }
+
+        private void ExecuteHammerOnTile(int targetBoardInstanceId)
+        {
+            HammerResult hammer = session.TryUseHammer(targetBoardInstanceId);
+            SetHammerTargetingMode(false);
+            if (!hammer.Success)
+            {
+                return;
+            }
+
+            StartCoroutine(AnimateHammerSequence(hammer, animationGeneration));
+        }
+
+        private IEnumerator AnimateHammerSequence(HammerResult hammer, int expectedGeneration)
+        {
+            using (session.InputLock.Acquire())
+            {
+                RefreshHudInteractability();
+                int pending = 0;
+
+                for (int i = 0; i < hammer.RemovedFromBoardIds.Count; i++)
+                {
+                    int id = hammer.RemovedFromBoardIds[i];
+                    if (!boardViewsById.TryGetValue(id, out TileView view))
+                    {
+                        continue;
+                    }
+
+                    boardViewsById.Remove(id);
+                    pending++;
+                    TileView captured = view;
+                    captured.PlayMatchPop(matchPopDuration, () =>
+                    {
+                        pending--;
+                        tilePool?.Release(captured);
+                    });
+                }
+
+                for (int i = 0; i < hammer.RemovedFromTrayIds.Count; i++)
+                {
+                    int id = hammer.RemovedFromTrayIds[i];
+                    if (!trayView.TryTakeTileView(id, out TileView view))
+                    {
+                        continue;
+                    }
+
+                    pending++;
+                    TileView captured = view;
+                    captured.PlayMatchPop(matchPopDuration, () =>
+                    {
+                        pending--;
+                        tilePool?.Release(captured);
+                    });
+                }
+
+                while (pending > 0)
+                {
+                    if (expectedGeneration != animationGeneration) yield break;
+                    yield return null;
+                }
+
+                trayView.SyncAllSlotPositions(session.Tray.Entries, 0.14f);
+                RefreshBoardAccessibilityAndHud();
+            }
+
+            if (expectedGeneration == animationGeneration)
+            {
+                RefreshBoardAccessibilityAndHud();
+                PresentOutcomeIfGameOver();
+            }
+        }
+
+        private void HandleRestartClicked()
+        {
+            StartSandboxLevel();
+        }
+
+        private void HandleOutcomeReached(MatchOutcome outcome)
+        {
+            SetHammerTargetingMode(false);
+            ClearHintHighlight();
+            RefreshHudInteractability();
+        }
+
+        private void PresentOutcomeIfGameOver()
+        {
+            if (session == null || !session.IsGameOver || hudView == null)
+            {
+                return;
+            }
+
+            hudView.ShowOutcome(session.Outcome == MatchOutcome.Won, session.MoveCount);
+        }
+
+        private void SetHammerTargetingMode(bool active)
+        {
+            hammerTargetingActive = active;
+            if (hudView != null)
+            {
+                hudView.SetHammerTargetingMode(active);
+            }
+
+            foreach (TileView view in boardViewsById.Values)
+            {
+                if (view != null)
+                {
+                    view.SetHammerCandidate(active);
+                }
+            }
+        }
+
+        private void ClearHintHighlight()
+        {
+            if (activeHintTileId >= 0 && boardViewsById.TryGetValue(activeHintTileId, out TileView view) && view != null)
+            {
+                view.SetHintHighlight(false);
+            }
+
+            activeHintTileId = -1;
+        }
+
+        private void RefreshBoardAccessibilityAndHud()
+        {
+            if (session == null)
+            {
+                return;
+            }
+
+            session.Board.GetActiveTiles(activeBoardBuffer);
+            for (int i = 0; i < activeBoardBuffer.Count; i++)
+            {
+                BoardTileState state = activeBoardBuffer[i];
+                if (boardViewsById.TryGetValue(state.InstanceId, out TileView view) && view != null)
+                {
+                    bool accessible = session.IsTileAccessible(state.InstanceId);
+                    view.SetBoardState(accessible);
+                }
+            }
+
+            if (hudView != null)
+            {
+                hudView.SetHeader("Tile Explorer -- Sandbox", session.Board.RemainingCount, session.MoveCount);
+                hudView.HideOutcome();
+                RefreshHudInteractability();
+            }
+        }
+
+        private void RefreshHudInteractability()
+        {
+            if (hudView == null || session == null)
+            {
+                return;
+            }
+
+            bool canInteract = !session.IsGameOver && !session.InputLock.IsLocked;
+            hudView.UpdateBoosterInteractability(
+                canInteract,
+                session.CanUndo,
+                session.Board.RemainingCount >= 2,
+                session.Board.RemainingCount >= 1);
+        }
+
+        private void ClearAllActiveViews()
+        {
+            if (session != null)
+            {
+                session.OutcomeReached -= HandleOutcomeReached;
+            }
+
+            foreach (TileView view in boardViewsById.Values)
+            {
+                if (view != null)
+                {
+                    tilePool?.Release(view);
+                }
+            }
+
+            boardViewsById.Clear();
+            if (trayView != null)
+            {
+                trayView.ClearAll(view => tilePool?.Release(view));
+            }
+        }
+    }
+}

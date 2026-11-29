@@ -1,0 +1,19 @@
+{
+  "name": "TileExplorer.Boosters",
+  "rootNamespace": "TileExplorer.Boosters",
+  "references": [
+    "TileExplorer.Core",
+    "TileExplorer.Board",
+    "TileExplorer.Tray",
+    "TileExplorer.Matching"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

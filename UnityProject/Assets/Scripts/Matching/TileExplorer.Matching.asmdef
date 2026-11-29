@@ -1,0 +1,18 @@
+{
+  "name": "TileExplorer.Matching",
+  "rootNamespace": "TileExplorer.Matching",
+  "references": [
+    "TileExplorer.Core",
+    "TileExplorer.Board",
+    "TileExplorer.Tray"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

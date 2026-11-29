@@ -1,0 +1,30 @@
+{
+  "name": "TileExplorer.Tests.PlayMode",
+  "rootNamespace": "TileExplorer.Tests.PlayMode",
+  "references": [
+    "UnityEngine.TestRunner",
+    "TileExplorer.Core",
+    "TileExplorer.Board",
+    "TileExplorer.Tray",
+    "TileExplorer.Matching",
+    "TileExplorer.Boosters",
+    "TileExplorer.Gameplay",
+    "TileExplorer.Tiles",
+    "TileExplorer.UI",
+    "TileExplorer.Utilities",
+    "Unity.TextMeshPro"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 204704d6b98f0d142aa9b760f5aba50e, type: 3}
+  m_Name: TileCatalog
+  m_EditorClassIdentifier: TileExplorer.Tiles::TileExplorer.Tiles.TileCatalogSO
+  definitions:
+  - {fileID: 11400000, guid: f2549d6ce55fc3c4a9306ed11458d91e, type: 2}
+  - {fileID: 11400000, guid: e0a2833f00acbae4fb56907776ad1141, type: 2}
+  - {fileID: 11400000, guid: a51f6abad338de54fa1b837282348f3d, type: 2}
+  - {fileID: 11400000, guid: dcbaceaf995c2f3419dd29b83885f5fd, type: 2}
+  - {fileID: 11400000, guid: 74de314305bb174419ef0e8a85b8d9e1, type: 2}
+  - {fileID: 11400000, guid: 8a802d4b4757a0b4bb83e49f8b9dcd7b, type: 2}
+  - {fileID: 11400000, guid: af3e7ec04bd19dc4eb38e2f9c0f01bf3, type: 2}
+  - {fileID: 11400000, guid: 087540423a61df042b6e08b1f7311c6d, type: 2}
