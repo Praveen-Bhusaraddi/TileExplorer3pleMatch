@@ -43,6 +43,7 @@ namespace TileExplorer.Levels
     public static class CuratedLevelPackBuilder
     {
         public const int TotalLevelCount = 30;
+        public const int TileCatalogTypeCount = 18;
 
         private readonly struct SlotCoord
         {
@@ -120,10 +121,10 @@ namespace TileExplorer.Levels
         {
             int maxByTriples = Math.Max(3, tileCount / 3);
             if (levelNumber <= 2) return Math.Min(4, maxByTriples);
-            if (levelNumber <= 7) return Math.Min(5, maxByTriples);
-            if (levelNumber <= 13) return Math.Min(6, maxByTriples);
-            if (levelNumber <= 18) return Math.Min(7, maxByTriples);
-            return Math.Min(8, maxByTriples);
+            if (levelNumber <= 5) return Math.Min(6, maxByTriples);
+            if (levelNumber <= 10) return Math.Min(8, maxByTriples);
+            if (levelNumber <= 20) return Math.Min(11, maxByTriples);
+            return Math.Min(14, maxByTriples);
         }
 
         private static List<LevelPlacementData> AssignSolvableTileTypes(
@@ -205,11 +206,21 @@ namespace TileExplorer.Levels
                 assignedTypes[peelOrder[peelIdx++]] = typeId;
             }
 
+            // Build level-seeded permutation across all 18 illustrated tile types so every level looks fresh
+            // while remaining mathematically isomorphic to [0 .. typeCount - 1] for DFS solvability.
+            var palettePool = new List<int>(TileCatalogTypeCount);
+            for (int c = 0; c < TileCatalogTypeCount; c++)
+            {
+                palettePool.Add(c);
+            }
+            Shuffle(palettePool, rng);
+
             var output = new List<LevelPlacementData>(total);
             for (int i = 0; i < total; i++)
             {
                 SlotCoord s = geometry[i];
-                output.Add(new LevelPlacementData(s.Layer, s.GridX, s.GridY, assignedTypes[i]));
+                int mappedType = palettePool[assignedTypes[i] % TileCatalogTypeCount];
+                output.Add(new LevelPlacementData(s.Layer, s.GridX, s.GridY, mappedType));
             }
 
             return output;

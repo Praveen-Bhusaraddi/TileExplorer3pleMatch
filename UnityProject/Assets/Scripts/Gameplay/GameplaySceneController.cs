@@ -37,6 +37,12 @@ namespace TileExplorer.Gameplay
         [SerializeField]
         private GameplayHudView hudView;
 
+        [SerializeField]
+        private GameplayBackdropController backdropController;
+
+        [SerializeField]
+        private MatchVfxService matchVfxService;
+
         [Header("Assets & Pooling")]
         [SerializeField]
         private GameObject tilePrefab;
@@ -254,6 +260,7 @@ namespace TileExplorer.Gameplay
             });
 
             SpawnBoardViews();
+            backdropController?.ApplyChapterForLevel(ActiveLevelNumber);
             RefreshBoardAccessibilityAndHud();
         }
 
@@ -441,6 +448,8 @@ namespace TileExplorer.Gameplay
             RuntimeServices.Haptics.Trigger(HapticStrength.Medium);
             int[] ids = { match.FirstInstanceId, match.SecondInstanceId, match.ThirdInstanceId };
             int pendingPops = 0;
+            Vector3 burstAccum = Vector3.zero;
+            int burstSamples = 0;
 
             for (int i = 0; i < ids.Length; i++)
             {
@@ -449,6 +458,8 @@ namespace TileExplorer.Gameplay
                     continue;
                 }
 
+                burstAccum += matchedView.transform.position;
+                burstSamples++;
                 pendingPops++;
                 TileView captured = matchedView;
                 captured.PlayMatchPop(matchPopDuration, () =>
@@ -456,6 +467,11 @@ namespace TileExplorer.Gameplay
                     pendingPops--;
                     tilePool?.Release(captured);
                 });
+            }
+
+            if (burstSamples > 0)
+            {
+                matchVfxService?.PlayMatchBurst(burstAccum / burstSamples);
             }
 
             while (pendingPops > 0)
@@ -651,6 +667,7 @@ namespace TileExplorer.Gameplay
                     }
 
                     boardViewsById.Remove(id);
+                    matchVfxService?.PlayMatchBurst(view.transform.position);
                     pending++;
                     TileView captured = view;
                     captured.PlayMatchPop(matchPopDuration, () =>
@@ -804,6 +821,7 @@ namespace TileExplorer.Gameplay
                 RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
                 hudView?.SetOutcomeAdFeedback("Loading test rewarded ad...");
                 AdShowResult result = await MonetizationCoordinator.Current.ShowRewardedAdAsync(RewardedAdPlacement.ExtraCoins);
+                hudView?.UpdateCoins(LevelSessionBridge.Progress.Coins);
                 hudView?.SetOutcomeAdFeedback(result.Message, disableBonusButton: result.RewardEarned);
             }
             finally
@@ -938,6 +956,7 @@ namespace TileExplorer.Gameplay
 
             bool canContinueWithAd = !won && session.CanUseRewardedContinue && MonetizationCoordinator.Current != null;
             bool bonusCoinsAdAvailable = won && MonetizationCoordinator.Current != null;
+            hudView.UpdateCoins(LevelSessionBridge.Progress.Coins);
             hudView.ShowOutcome(won, session.MoveCount, stars, coinReward, hasNext, canContinueWithAd, bonusCoinsAdAvailable);
         }
 
@@ -998,6 +1017,7 @@ namespace TileExplorer.Gameplay
             if (hudView != null)
             {
                 hudView.SetHeader(ResolveHeaderTitle(), session.Board.RemainingCount, session.MoveCount);
+                hudView.UpdateCoins(LevelSessionBridge.Progress.Coins);
                 hudView.HideOutcome();
                 RefreshHudInteractability();
             }
@@ -1007,10 +1027,10 @@ namespace TileExplorer.Gameplay
         {
             if (ActiveLevelDefinition != null)
             {
-                return $"Lv. {ActiveLevelDefinition.LevelNumber} -- {ActiveLevelDefinition.DisplayName}";
+                return $"Level {ActiveLevelDefinition.LevelNumber}  •  {ActiveLevelDefinition.DisplayName}";
             }
 
-            return "Tile Explorer -- Sandbox";
+            return "Tile Explorer  •  Sandbox";
         }
 
         private void RefreshHudInteractability()

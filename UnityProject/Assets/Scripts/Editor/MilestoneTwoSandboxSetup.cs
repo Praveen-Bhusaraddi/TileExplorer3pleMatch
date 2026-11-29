@@ -38,14 +38,24 @@ namespace TileExplorer.Editor
 
         private static readonly TileThemeSpec[] TileSpecs =
         {
-            new TileThemeSpec { Name = "Berry", AccentColor = new Color(0.92f, 0.31f, 0.35f, 1f) },
-            new TileThemeSpec { Name = "Leaf", AccentColor = new Color(0.22f, 0.72f, 0.45f, 1f) },
-            new TileThemeSpec { Name = "Sun", AccentColor = new Color(0.95f, 0.67f, 0.16f, 1f) },
-            new TileThemeSpec { Name = "Diamond", AccentColor = new Color(0.20f, 0.63f, 0.90f, 1f) },
-            new TileThemeSpec { Name = "Star", AccentColor = new Color(0.65f, 0.36f, 0.88f, 1f) },
-            new TileThemeSpec { Name = "Moon", AccentColor = new Color(0.25f, 0.44f, 0.84f, 1f) },
-            new TileThemeSpec { Name = "Clover", AccentColor = new Color(0.45f, 0.78f, 0.25f, 1f) },
-            new TileThemeSpec { Name = "Crown", AccentColor = new Color(0.93f, 0.46f, 0.22f, 1f) }
+            new TileThemeSpec { Name = "Frog", AccentColor = new Color(0.32f, 0.80f, 0.36f, 1f) },
+            new TileThemeSpec { Name = "Watermelon", AccentColor = new Color(0.26f, 0.72f, 0.32f, 1f) },
+            new TileThemeSpec { Name = "CottonCandy", AccentColor = new Color(0.98f, 0.64f, 0.80f, 1f) },
+            new TileThemeSpec { Name = "Hibiscus", AccentColor = new Color(0.98f, 0.56f, 0.52f, 1f) },
+            new TileThemeSpec { Name = "Candy", AccentColor = new Color(0.24f, 0.78f, 0.96f, 1f) },
+            new TileThemeSpec { Name = "Butterfly", AccentColor = new Color(0.72f, 0.38f, 0.92f, 1f) },
+            new TileThemeSpec { Name = "RattleDrum", AccentColor = new Color(0.90f, 0.34f, 0.24f, 1f) },
+            new TileThemeSpec { Name = "GoldIngot", AccentColor = new Color(0.98f, 0.78f, 0.18f, 1f) },
+            new TileThemeSpec { Name = "WhiteSwan", AccentColor = new Color(0.68f, 0.86f, 0.98f, 1f) },
+            new TileThemeSpec { Name = "MorningGlory", AccentColor = new Color(0.76f, 0.38f, 0.90f, 1f) },
+            new TileThemeSpec { Name = "SprayBottle", AccentColor = new Color(0.62f, 0.42f, 0.92f, 1f) },
+            new TileThemeSpec { Name = "Football", AccentColor = new Color(0.68f, 0.42f, 0.22f, 1f) },
+            new TileThemeSpec { Name = "Cupcake", AccentColor = new Color(0.96f, 0.52f, 0.72f, 1f) },
+            new TileThemeSpec { Name = "Teapot", AccentColor = new Color(0.24f, 0.76f, 0.78f, 1f) },
+            new TileThemeSpec { Name = "GoldBell", AccentColor = new Color(0.96f, 0.72f, 0.20f, 1f) },
+            new TileThemeSpec { Name = "Mushroom", AccentColor = new Color(0.92f, 0.28f, 0.26f, 1f) },
+            new TileThemeSpec { Name = "HoneyBee", AccentColor = new Color(0.98f, 0.82f, 0.24f, 1f) },
+            new TileThemeSpec { Name = "Compass", AccentColor = new Color(0.94f, 0.68f, 0.20f, 1f) }
         };
 
         [MenuItem("TileExplorer/Milestone 2/Setup Gameplay Sandbox")]
@@ -73,10 +83,32 @@ namespace TileExplorer.Editor
             Material boardMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/Mat_BoardSurface.mat");
 
             Shader litShader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            Material trayBarMat = EnsureMaterial("Assets/Art/Materials/Mat_TrayBar.mat", litShader, new Color(0.11f, 0.18f, 0.26f, 1f), 0.22f);
-            Material traySlotMat = EnsureMaterial("Assets/Art/Materials/Mat_TraySlot.mat", litShader, new Color(0.07f, 0.12f, 0.19f, 1f), 0.12f);
+            Texture2D marbleTex = MilestoneSixUiSpriteGenerator.EnsureMarbleTileTexture();
+            Texture2D shadowTex = MilestoneSixUiSpriteGenerator.EnsureTileDropShadowTexture();
 
-            GameObject tilePrefab = CreateOrUpdateGameplayTilePrefab(bodyMesh, accentMesh, bodyMat, accentMat, catalog);
+            if (bodyMat != null)
+            {
+                if (bodyMat.HasProperty("_BaseMap")) bodyMat.SetTexture("_BaseMap", marbleTex);
+                else bodyMat.mainTexture = marbleTex;
+                if (bodyMat.HasProperty("_BaseColor")) bodyMat.SetColor("_BaseColor", Color.white);
+                if (bodyMat.HasProperty("_Smoothness")) bodyMat.SetFloat("_Smoothness", 0.52f);
+                EditorUtility.SetDirty(bodyMat);
+            }
+
+            if (accentMat != null)
+            {
+                if (accentMat.HasProperty("_BaseMap")) accentMat.SetTexture("_BaseMap", marbleTex);
+                else accentMat.mainTexture = marbleTex;
+                if (accentMat.HasProperty("_BaseColor")) accentMat.SetColor("_BaseColor", new Color(0.99f, 0.99f, 0.98f, 1f));
+                if (accentMat.HasProperty("_Smoothness")) accentMat.SetFloat("_Smoothness", 0.42f);
+                EditorUtility.SetDirty(accentMat);
+            }
+
+            Material shadowMat = EnsureTransparentUnlitMaterial("Assets/Art/Materials/Mat_TileDropShadow.mat", shadowTex);
+            Material trayBarMat = EnsureMaterial("Assets/Art/Materials/Mat_TrayBar.mat", litShader, new Color(0.08f, 0.22f, 0.34f, 1f), 0.32f);
+            Material traySlotMat = EnsureMaterial("Assets/Art/Materials/Mat_TraySlot.mat", litShader, new Color(0.05f, 0.14f, 0.24f, 1f), 0.16f);
+
+            GameObject tilePrefab = CreateOrUpdateGameplayTilePrefab(bodyMesh, accentMesh, bodyMat, accentMat, shadowMat, catalog);
             catalog = AssetDatabase.LoadAssetAtPath<TileCatalogSO>(TileCatalogPath);
             roundedCard = MilestoneTwoIconGenerator.EnsureRoundedCardSprite(RoundedCardSpritePath);
             TMP_FontAsset defaultFont = FindDefaultTmpFont();
@@ -99,7 +131,7 @@ namespace TileExplorer.Editor
             for (int i = 0; i < TileSpecs.Length; i++)
             {
                 string iconPath = $"Assets/Art/Textures/Tiles/Icon_{i:D2}_{TileSpecs[i].Name}.png";
-                Sprite iconSprite = MilestoneTwoIconGenerator.EnsureTileIconSprite(iconPath, i);
+                Sprite iconSprite = LoadExistingOrGenerateTileSprite(iconPath, i);
 
                 string defPath = $"Assets/Data/TileDefinitions/Tile_{i:D2}_{TileSpecs[i].Name}.asset";
                 TileDefinitionSO def = AssetDatabase.LoadAssetAtPath<TileDefinitionSO>(defPath);
@@ -133,6 +165,7 @@ namespace TileExplorer.Editor
             Mesh accentMesh,
             Material bodyMat,
             Material accentMat,
+            Material shadowMat,
             TileCatalogSO catalog)
         {
             EnsureFolder("Assets/Prefabs/Tiles");
@@ -145,12 +178,25 @@ namespace TileExplorer.Editor
             GameObject visualRoot = new GameObject("VisualRoot");
             visualRoot.transform.SetParent(root.transform, false);
 
+            GameObject shadowGo = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            shadowGo.name = "DropShadow";
+            shadowGo.transform.SetParent(visualRoot.transform, false);
+            shadowGo.transform.localPosition = new Vector3(0.02f, 0.008f, -0.04f);
+            shadowGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            shadowGo.transform.localScale = new Vector3(1.16f, 1.32f, 1f);
+            Object.DestroyImmediate(shadowGo.GetComponent<MeshCollider>());
+            MeshRenderer shadowRenderer = shadowGo.GetComponent<MeshRenderer>();
+            shadowRenderer.sharedMaterial = shadowMat;
+            shadowRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            shadowRenderer.receiveShadows = false;
+
             GameObject bodyGo = new GameObject("Body");
             bodyGo.transform.SetParent(visualRoot.transform, false);
             bodyGo.transform.localPosition = new Vector3(0f, 0.15f, 0f);
             bodyGo.AddComponent<MeshFilter>().sharedMesh = bodyMesh;
             MeshRenderer bodyRenderer = bodyGo.AddComponent<MeshRenderer>();
             bodyRenderer.sharedMaterial = bodyMat;
+            bodyRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             GameObject accentGo = new GameObject("FaceAccent");
             accentGo.transform.SetParent(visualRoot.transform, false);
@@ -158,12 +204,13 @@ namespace TileExplorer.Editor
             accentGo.AddComponent<MeshFilter>().sharedMesh = accentMesh;
             MeshRenderer accentRenderer = accentGo.AddComponent<MeshRenderer>();
             accentRenderer.sharedMaterial = accentMat;
+            accentRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             GameObject iconGo = new GameObject("FaceIcon");
             iconGo.transform.SetParent(visualRoot.transform, false);
             iconGo.transform.localPosition = new Vector3(0f, 0.342f, 0f);
             iconGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            iconGo.transform.localScale = new Vector3(0.62f, 0.62f, 1f);
+            iconGo.transform.localScale = new Vector3(0.76f, 0.76f, 1f);
             SpriteRenderer iconRenderer = iconGo.AddComponent<SpriteRenderer>();
             TileDefinitionSO defaultDef = catalog.GetOrDefault(0);
             if (defaultDef != null)
@@ -177,6 +224,7 @@ namespace TileExplorer.Editor
             so.FindProperty("bodyRenderer").objectReferenceValue = bodyRenderer;
             so.FindProperty("accentRenderer").objectReferenceValue = accentRenderer;
             so.FindProperty("iconRenderer").objectReferenceValue = iconRenderer;
+            so.FindProperty("dropShadowRenderer").objectReferenceValue = shadowRenderer;
             so.FindProperty("tapCollider").objectReferenceValue = collider;
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -530,6 +578,62 @@ namespace TileExplorer.Editor
                 new EditorBuildSettingsScene(GameplayScenePath, true),
                 new EditorBuildSettingsScene(MilestoneOneProjectSetup.TileTestScenePath, true)
             };
+        }
+
+        private static Sprite LoadExistingOrGenerateTileSprite(string assetPath, int shapeIndex)
+        {
+            string fullPath = Path.GetFullPath(assetPath);
+            if (File.Exists(fullPath))
+            {
+                AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+                var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+                if (importer != null)
+                {
+                    importer.textureType = TextureImporterType.Sprite;
+                    importer.spriteImportMode = SpriteImportMode.Single;
+                    importer.spritePixelsPerUnit = 256f;
+                    importer.alphaIsTransparency = true;
+                    importer.mipmapEnabled = false;
+                    importer.SaveAndReimport();
+                }
+
+                Sprite existing = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+                if (existing != null)
+                {
+                    return existing;
+                }
+            }
+
+            return MilestoneTwoIconGenerator.EnsureTileIconSprite(assetPath, shapeIndex % 8);
+        }
+
+        private static Material EnsureTransparentUnlitMaterial(string path, Texture2D tex)
+        {
+            EnsureFolder(Path.GetDirectoryName(path));
+            Shader unlitShader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(unlitShader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else
+            {
+                mat.shader = unlitShader;
+            }
+
+            if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+            if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 0f);
+            if (mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            if (mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white);
+            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tex);
+            else mat.mainTexture = tex;
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         private static Material EnsureMaterial(string path, Shader shader, Color color, float smoothness)

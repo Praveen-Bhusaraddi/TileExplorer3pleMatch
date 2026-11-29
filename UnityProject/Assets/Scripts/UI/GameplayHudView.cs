@@ -108,6 +108,25 @@ namespace TileExplorer.UI
         [SerializeField]
         private TMP_Text outcomeAdFeedbackLabel;
 
+        [Header("Milestone 6 Visual Enhancements (Optional)")]
+        [SerializeField]
+        private TMP_Text coinsLabel;
+
+        [SerializeField]
+        private Button backButton;
+
+        [SerializeField]
+        private GameObject outcomeStarsRowRoot;
+
+        [SerializeField]
+        private Image[] outcomeStarIcons;
+
+        [SerializeField]
+        private Sprite goldStarSprite;
+
+        [SerializeField]
+        private Sprite dimStarSprite;
+
         public event Action HintClicked;
         public event Action UndoClicked;
         public event Action ShuffleClicked;
@@ -131,6 +150,7 @@ namespace TileExplorer.UI
             if (restartButton != null) restartButton.onClick.AddListener(() => RestartClicked?.Invoke());
             if (playAgainButton != null) playAgainButton.onClick.AddListener(() => RestartClicked?.Invoke());
             if (pauseButton != null) pauseButton.onClick.AddListener(() => PauseClicked?.Invoke());
+            if (backButton != null) backButton.onClick.AddListener(() => LevelMapClicked?.Invoke());
             if (resumeButton != null) resumeButton.onClick.AddListener(() => ResumeClicked?.Invoke());
             if (pauseRestartButton != null) pauseRestartButton.onClick.AddListener(() => RestartClicked?.Invoke());
             if (pauseMapButton != null) pauseMapButton.onClick.AddListener(() => LevelMapClicked?.Invoke());
@@ -155,6 +175,7 @@ namespace TileExplorer.UI
             if (restartButton != null) restartButton.onClick.RemoveAllListeners();
             if (playAgainButton != null) playAgainButton.onClick.RemoveAllListeners();
             if (pauseButton != null) pauseButton.onClick.RemoveAllListeners();
+            if (backButton != null) backButton.onClick.RemoveAllListeners();
             if (resumeButton != null) resumeButton.onClick.RemoveAllListeners();
             if (pauseRestartButton != null) pauseRestartButton.onClick.RemoveAllListeners();
             if (pauseMapButton != null) pauseMapButton.onClick.RemoveAllListeners();
@@ -176,6 +197,14 @@ namespace TileExplorer.UI
             if (progressLabel != null)
             {
                 progressLabel.text = $"Tiles left: {remainingBoardTiles}   |   Moves: {moveCount}";
+            }
+        }
+
+        public void UpdateCoins(int coins)
+        {
+            if (coinsLabel != null)
+            {
+                coinsLabel.text = coins.ToString("N0");
             }
         }
 
@@ -257,8 +286,8 @@ namespace TileExplorer.UI
             {
                 outcomeTitleLabel.text = victory ? "Level Cleared!" : "Tray Full!";
                 outcomeTitleLabel.color = victory
-                    ? new Color(0.25f, 0.85f, 0.45f, 1f)
-                    : new Color(0.95f, 0.40f, 0.36f, 1f);
+                    ? Color.white
+                    : new Color(1f, 0.90f, 0.88f, 1f);
             }
 
             if (outcomeStarsLabel != null)
@@ -268,6 +297,23 @@ namespace TileExplorer.UI
                 {
                     int clamped = Mathf.Clamp(starsEarned, 1, 3);
                     outcomeStarsLabel.text = $"{clamped} / 3 STARS";
+                }
+            }
+
+            if (outcomeStarsRowRoot != null)
+            {
+                outcomeStarsRowRoot.SetActive(victory && starsEarned > 0);
+            }
+
+            if (outcomeStarIcons != null && outcomeStarIcons.Length > 0)
+            {
+                int earned = victory ? Mathf.Clamp(starsEarned, 0, outcomeStarIcons.Length) : 0;
+                for (int i = 0; i < outcomeStarIcons.Length; i++)
+                {
+                    Image starImg = outcomeStarIcons[i];
+                    if (starImg == null) continue;
+                    starImg.sprite = i < earned && goldStarSprite != null ? goldStarSprite : (dimStarSprite != null ? dimStarSprite : starImg.sprite);
+                    starImg.color = i < earned ? Color.white : new Color(0.55f, 0.62f, 0.72f, 0.65f);
                 }
             }
 

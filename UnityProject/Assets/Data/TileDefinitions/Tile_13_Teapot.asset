@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 421bb5854656562439bc0f6b15966732, type: 3}
+  m_Name: Tile_13_Teapot
+  m_EditorClassIdentifier: TileExplorer.Tiles::TileExplorer.Tiles.TileDefinitionSO
+  tileId: 13
+  displayName: Teapot
+  accentColor: {r: 0.24, g: 0.76, b: 0.78, a: 1}
+  iconSprite: {fileID: 21300000, guid: 584f7b56901fe54438fbb9c5f4dc3d07, type: 3}

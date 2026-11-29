@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 421bb5854656562439bc0f6b15966732, type: 3}
+  m_Name: Tile_11_Football
+  m_EditorClassIdentifier: TileExplorer.Tiles::TileExplorer.Tiles.TileDefinitionSO
+  tileId: 11
+  displayName: Football
+  accentColor: {r: 0.68, g: 0.42, b: 0.22, a: 1}
+  iconSprite: {fileID: 21300000, guid: ae749ddc13b9e1f4581c191ed200ef64, type: 3}

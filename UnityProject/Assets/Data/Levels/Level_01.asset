@@ -35,36 +35,36 @@ MonoBehaviour:
   - layer: 0
     gridX: 3
     gridY: 2
-    tileTypeId: 0
+    tileTypeId: 13
   - layer: 0
     gridX: -3
     gridY: 0
-    tileTypeId: 0
+    tileTypeId: 13
   - layer: 0
     gridX: -1
     gridY: 0
-    tileTypeId: 3
+    tileTypeId: 2
   - layer: 0
     gridX: 1
     gridY: 0
-    tileTypeId: 2
+    tileTypeId: 0
   - layer: 0
     gridX: 3
     gridY: 0
-    tileTypeId: 3
+    tileTypeId: 2
   - layer: 0
     gridX: -3
     gridY: -2
-    tileTypeId: 2
+    tileTypeId: 0
   - layer: 0
     gridX: -1
     gridY: -2
-    tileTypeId: 2
+    tileTypeId: 0
   - layer: 0
     gridX: 1
     gridY: -2
-    tileTypeId: 3
+    tileTypeId: 2
   - layer: 0
     gridX: 3
     gridY: -2
-    tileTypeId: 0
+    tileTypeId: 13

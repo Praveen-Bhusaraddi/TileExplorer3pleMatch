@@ -12,11 +12,20 @@ namespace TileExplorer.UI
     /// </summary>
     public sealed class LevelMapController : MonoBehaviour
     {
+        [System.Serializable]
+        public struct PostcardSlotBinding
+        {
+            public int requiredUnlockedLevel;
+            public Image postcardImage;
+            public GameObject lockBadge;
+        }
+
         [SerializeField] private LevelCatalogSO levelCatalog;
         [SerializeField] private Button backButton;
         [SerializeField] private TMP_Text starsSummaryLabel;
         [SerializeField] private TMP_Text coinsSummaryLabel;
         [SerializeField] private LevelNodeView[] levelNodes;
+        [SerializeField] private PostcardSlotBinding[] postcardSlots;
 
         private void Awake()
         {
@@ -80,6 +89,35 @@ namespace TileExplorer.UI
                 bool isCurrent = levelNum == progress.HighestUnlockedLevel;
                 int stars = progress.GetStars(levelNum);
                 node.Bind(levelNum, unlocked, isCurrent, stars, HandleLevelSelected);
+            }
+
+            RefreshPostcardSlots(progress);
+        }
+
+        private void RefreshPostcardSlots(ILevelProgressService progress)
+        {
+            if (postcardSlots == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < postcardSlots.Length; i++)
+            {
+                PostcardSlotBinding slot = postcardSlots[i];
+                bool unlocked = progress.HighestUnlockedLevel >= Mathf.Max(1, slot.requiredUnlockedLevel)
+                                || progress.IsLevelUnlocked(Mathf.Max(1, slot.requiredUnlockedLevel));
+
+                if (slot.postcardImage != null)
+                {
+                    slot.postcardImage.color = unlocked
+                        ? Color.white
+                        : new Color(0.42f, 0.52f, 0.64f, 0.65f);
+                }
+
+                if (slot.lockBadge != null)
+                {
+                    slot.lockBadge.SetActive(!unlocked);
+                }
             }
         }
 

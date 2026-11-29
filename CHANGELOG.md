@@ -2,6 +2,16 @@
 
 All notable milestone progress for **Tile Explorer -- 3ple Match** will be documented in this file.
 
+## [0.6.0] - Milestone 6 / Visual Overhaul (Completed)
+
+- Replaced the 8 monochrome silhouette tile sprites with **18 full-color illustrated cartoon object tiles** (`Icon_00_Frog`..`Icon_17_Compass`) mounted on cream porcelain marble beveled 3D tiles (`Tex_MarbleTileFace.png`) with soft board drop shadows (`Tex_TileDropShadow.png`) and covered-layer dimming in `TileView`.
+- Expanded `CuratedLevelPackBuilder` to `TileCatalogTypeCount = 18`, rotating per-level palettes across Levels `1–30` while preserving deterministic DFS solvability.
+- Added 5 high-resolution illustrated scenic backdrops (`Bg_Home_TravelHero`, `Bg_Chapter1_Meadow`, `Bg_Chapter2_Patagonia`, `Bg_Chapter3_RoyalAlpine`, `Bg_WorldMap_Vista`), 9 destination landmark postcards (`Postcard_01_LavenderFields`..`Postcard_09_RoyalTerrace`), and the `UI_TileExplorerLogo` crest emblem.
+- Added `MilestoneSixUiSpriteGenerator` generating glossy 9-slice pills, circular orbs, modal frames, victory/pause ribbons, vector HUD icons (`Hint`, `Undo`, `Restart`, `Shuffle`, `Hammer`, `Gear`, `ShopCart`, `Back`, `Lock`, `Gift`, `Profile`), star-embossed Gold Coin icon, and 5-point Gold/Dim Star icons.
+- Upgraded `Gameplay.unity`, `MainMenu.unity`, `LevelMap.unity`, and all overlays (`Pause`, `Outcome`, `Shop`, `DailyRewards`, `Profile`, `Settings`, `TestAdOverlayPresenter`) via `MilestoneSixVisualOverhaulSetup`, adding dynamic chapter backdrop switching (`GameplayBackdropController`), pooled triple-match sparkle bursts (`MatchVfxService`), and collectible postcard slots across 3 chapters (`LevelMapController`, `LevelNodeView`).
+- Added `MilestoneSixVisualTests` and `MilestoneSixVisualCapture` for automated visual & asset integrity checks plus `1080x1920` rendered verification.
+- Verified with EditMode (38/38 passed), PlayMode (9/9 passed), visual preview inspection across scenes, and Android IL2CPP ARM64 APK build (`Builds/Android/TileExplorer.apk`).
+
 ## [0.5.0] - Milestone 5 (Completed)
 
 - Applied live Postgres migration `202611290003_monetization_rpcs.sql` adding daily server caps for `rewarded_ad_coins` and `rewarded_ad_hint`, `server_verify_store_purchase` (global `store_transaction_id` deduplication), `server_update_purchase_status` (refund/revocation entitlement removal), and `server_get_monetization_state` (auto-expiry of timed subscriptions).

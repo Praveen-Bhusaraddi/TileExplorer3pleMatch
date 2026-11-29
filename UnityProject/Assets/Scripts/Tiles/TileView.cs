@@ -13,8 +13,9 @@ namespace TileExplorer.Tiles
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         private static readonly Color AccessibleBodyTint = Color.white;
-        private static readonly Color CoveredBodyTint = new Color(0.52f, 0.56f, 0.64f, 1f);
-        private static readonly Color CoveredIconTint = new Color(0.55f, 0.58f, 0.64f, 0.85f);
+        private static readonly Color AccessibleFaceTint = new Color(0.995f, 0.992f, 0.985f, 1f);
+        private static readonly Color CoveredBodyTint = new Color(0.50f, 0.54f, 0.62f, 1f);
+        private static readonly Color CoveredIconTint = new Color(0.54f, 0.58f, 0.66f, 0.90f);
 
         [Header("Scene Components")]
         [SerializeField]
@@ -28,6 +29,9 @@ namespace TileExplorer.Tiles
 
         [SerializeField]
         private SpriteRenderer iconRenderer;
+
+        [SerializeField]
+        private Renderer dropShadowRenderer;
 
         [SerializeField]
         private BoxCollider tapCollider;
@@ -318,8 +322,8 @@ namespace TileExplorer.Tiles
             bool bright = isInTray || isAccessible;
             Color bodyTint = bright ? AccessibleBodyTint : CoveredBodyTint;
             Color accentTint = bright
-                ? baseAccentColor
-                : Color.Lerp(baseAccentColor, CoveredBodyTint, 0.62f);
+                ? Color.Lerp(AccessibleFaceTint, baseAccentColor, 0.08f)
+                : Color.Lerp(CoveredBodyTint, baseAccentColor, 0.14f);
 
             if (bodyRenderer != null)
             {
@@ -340,6 +344,11 @@ namespace TileExplorer.Tiles
             if (iconRenderer != null)
             {
                 iconRenderer.color = bright ? Color.white : CoveredIconTint;
+            }
+
+            if (dropShadowRenderer != null)
+            {
+                dropShadowRenderer.enabled = !isInTray;
             }
         }
     }

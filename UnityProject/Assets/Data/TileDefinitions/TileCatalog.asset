@@ -13,11 +13,21 @@ MonoBehaviour:
   m_Name: TileCatalog
   m_EditorClassIdentifier: TileExplorer.Tiles::TileExplorer.Tiles.TileCatalogSO
   definitions:
-  - {fileID: 11400000, guid: f2549d6ce55fc3c4a9306ed11458d91e, type: 2}
-  - {fileID: 11400000, guid: e0a2833f00acbae4fb56907776ad1141, type: 2}
-  - {fileID: 11400000, guid: a51f6abad338de54fa1b837282348f3d, type: 2}
-  - {fileID: 11400000, guid: dcbaceaf995c2f3419dd29b83885f5fd, type: 2}
-  - {fileID: 11400000, guid: 74de314305bb174419ef0e8a85b8d9e1, type: 2}
-  - {fileID: 11400000, guid: 8a802d4b4757a0b4bb83e49f8b9dcd7b, type: 2}
-  - {fileID: 11400000, guid: af3e7ec04bd19dc4eb38e2f9c0f01bf3, type: 2}
-  - {fileID: 11400000, guid: 087540423a61df042b6e08b1f7311c6d, type: 2}
+  - {fileID: 11400000, guid: 6875d40568b8a8b439b5eb513b14c8fb, type: 2}
+  - {fileID: 11400000, guid: 3212233dc5c795846979829d40f60b3f, type: 2}
+  - {fileID: 11400000, guid: 17a660315cf79f541956ff276efb3722, type: 2}
+  - {fileID: 11400000, guid: eb4d6a6a8dfc31b4e9347340b2ba4de9, type: 2}
+  - {fileID: 11400000, guid: c3801460dedf99644973651067a82e2a, type: 2}
+  - {fileID: 11400000, guid: e80448d0a2d7b41489793af553ab893c, type: 2}
+  - {fileID: 11400000, guid: b841d9608ab3ba54c9d7550202cbebc8, type: 2}
+  - {fileID: 11400000, guid: 94b1d3ea8635c8149a4a9fe783024131, type: 2}
+  - {fileID: 11400000, guid: e434e0f80adf32d489c3dbf71ce648f7, type: 2}
+  - {fileID: 11400000, guid: 303a7f5d857681c429adacefa4b69eca, type: 2}
+  - {fileID: 11400000, guid: 64251037108551640af290391bab602d, type: 2}
+  - {fileID: 11400000, guid: f9eac0b75f8dba44e952a76f34842ea0, type: 2}
+  - {fileID: 11400000, guid: 3d5b0f80ba82ac24c8295ff9359c9836, type: 2}
+  - {fileID: 11400000, guid: 195e80075208139438af6d72dfe0afaa, type: 2}
+  - {fileID: 11400000, guid: c77e8c10285a8dc42aed8b22aeca28d6, type: 2}
+  - {fileID: 11400000, guid: c882aaba600692a46ae2824bf5608317, type: 2}
+  - {fileID: 11400000, guid: 1f30db189f0a1944c99587f109c9b67f, type: 2}
+  - {fileID: 11400000, guid: 34529e81adcadf0469065170a31930a6, type: 2}

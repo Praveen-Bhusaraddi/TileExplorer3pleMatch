@@ -16,7 +16,7 @@ namespace TileExplorer.Tests.EditMode
         {
             TileCatalogSO catalog = AssetDatabase.LoadAssetAtPath<TileCatalogSO>(MilestoneTwoSandboxSetup.TileCatalogPath);
             Assert.That(catalog, Is.Not.Null);
-            Assert.That(catalog.Definitions.Count, Is.EqualTo(8));
+            Assert.That(catalog.Definitions.Count, Is.EqualTo(18));
 
             for (int i = 0; i < catalog.Definitions.Count; i++)
             {

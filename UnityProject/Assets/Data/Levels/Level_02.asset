@@ -23,48 +23,48 @@ MonoBehaviour:
   - layer: 0
     gridX: -4
     gridY: 2
-    tileTypeId: 3
+    tileTypeId: 0
   - layer: 0
     gridX: -2
     gridY: 2
-    tileTypeId: 0
+    tileTypeId: 5
   - layer: 0
     gridX: 2
     gridY: 2
-    tileTypeId: 2
+    tileTypeId: 15
   - layer: 0
     gridX: 4
     gridY: 2
-    tileTypeId: 1
+    tileTypeId: 17
   - layer: 0
     gridX: -4
     gridY: 0
-    tileTypeId: 1
+    tileTypeId: 17
   - layer: 0
     gridX: -2
     gridY: 0
-    tileTypeId: 2
+    tileTypeId: 15
   - layer: 0
     gridX: 2
     gridY: 0
-    tileTypeId: 2
+    tileTypeId: 15
   - layer: 0
     gridX: 4
     gridY: 0
-    tileTypeId: 1
+    tileTypeId: 17
   - layer: 0
     gridX: -4
     gridY: -2
-    tileTypeId: 3
+    tileTypeId: 0
   - layer: 0
     gridX: -2
     gridY: -2
-    tileTypeId: 0
+    tileTypeId: 5
   - layer: 0
     gridX: 2
     gridY: -2
-    tileTypeId: 3
+    tileTypeId: 0
   - layer: 0
     gridX: 4
     gridY: -2
-    tileTypeId: 0
+    tileTypeId: 5

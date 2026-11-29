@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 421bb5854656562439bc0f6b15966732, type: 3}
+  m_Name: Tile_01_Watermelon
+  m_EditorClassIdentifier: TileExplorer.Tiles::TileExplorer.Tiles.TileDefinitionSO
+  tileId: 1
+  displayName: Watermelon
+  accentColor: {r: 0.26, g: 0.72, b: 0.32, a: 1}
+  iconSprite: {fileID: 21300000, guid: 4b0c83f20963ee046801a21dcdd98cff, type: 3}
