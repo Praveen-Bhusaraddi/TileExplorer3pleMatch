@@ -22,11 +22,11 @@ TileExplorer/
   UnityProject/                  # Unity 6.3 LTS URP client project
     Assets/
       Art/                       # Models (BeveledTileBody/Accent), Materials, Tile Icon PNGs, UI Card
-      Audio/                     # Music and SFX
-      Data/                      # Config/AppConfig.asset & TileDefinitions/TileCatalog.asset
+      Audio/                     # Music and SFX (.wav cues + AudioCueCatalog.asset)
+      Data/                      # Config/AppConfig.asset, TileDefinitions/, Levels/ (Level_01..30 + LevelCatalog.asset)
       Prefabs/Tiles/             # Tile_Prototype.prefab & Tile_Gameplay.prefab
-      Scenes/                    # Bootstrap.unity, Gameplay.unity, TileTest.unity
-      Scripts/                   # Modular asmdef-separated C# systems (Core, Board, Tray, Matching, Boosters, Gameplay, Tiles, UI, Utilities, Editor)
+      Scenes/                    # Bootstrap.unity, MainMenu.unity, LevelMap.unity, Gameplay.unity, TileTest.unity
+      Scripts/                   # Modular asmdef-separated C# systems (Core, Audio, Board, Tray, Matching, Boosters, Levels, Gameplay, Tiles, UI, Utilities, Editor)
       Settings/                  # URP Mobile & PC assets
       Tests/                     # EditMode & PlayMode automated tests
   Supabase/                      # Database migrations & Edge Functions (Milestone 7+)
@@ -36,6 +36,7 @@ TileExplorer/
 ## Verified Milestones
 
 - **Milestone 1 (Foundation):** URP Unity 6.3 LTS setup, portrait/mobile defaults, Git setup, `Bootstrap.unity`, `Tile_Prototype.prefab`, `TileTest.unity`.
-- **Milestone 2 (Core Gameplay):** Pure C# `BoardModel`, `TileAccessibilityService`, 7-slot `TrayModel`, `MatchResolver`, `BoosterService` (`Hint`, `Undo`, `Shuffle`, `Hammer`), `InputLockService`, `GameSessionController`, `ComponentPool<TileView>`, `TileCatalogSO`, `TrayView`, `GameplayHudView`, `PortraitCameraFitter`, and playable `Gameplay.unity` 27-tile sandbox.
-- **Automated Tests:** EditMode (16/16 passed, including automated DFS solvability check) & PlayMode (4/4 passed).
+- **Milestone 2 (Core Gameplay):** Pure C# `BoardModel`, `TileAccessibilityService`, 7-slot `TrayModel`, `MatchResolver`, `BoosterService` (`Hint`, `Undo`, `Shuffle`, `Hammer`), `InputLockService`, `GameSessionController`, `ComponentPool<TileView>`, `TileCatalogSO`, `TrayView`, `GameplayHudView`, `PortraitCameraFitter`, and playable `Gameplay.unity` sandbox.
+- **Milestone 3 (Levels & Presentation):** `TileExplorer.Levels` + `TileExplorer.Audio`, 30 curated DFS-validated levels (`Beginner 1-10`, `Explorer 11-20`, `Adventurer 21-30`), `LocalLevelProgressService`, 8 procedural SFX clips, `MainMenu.unity`, 30-node `LevelMap.unity`, upgraded `Gameplay.unity` with Pause/Settings/Win/Loss overlays, and Android APK (`UnityProject/Builds/Android/TileExplorer.apk`).
+- **Automated Tests:** EditMode (20/20 passed, including 30-level DFS solvability & negative deadlock tests) & PlayMode (5/5 passed).
 - **Android APK Build:** `UnityProject/Builds/Android/TileExplorer.apk` (IL2CPP ARM64 Development build).

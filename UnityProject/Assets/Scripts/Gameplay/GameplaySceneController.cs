@@ -1,7 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
+using TileExplorer.Audio;
 using TileExplorer.Board;
 using TileExplorer.Boosters;
+using TileExplorer.Core;
+using TileExplorer.Levels;
 using TileExplorer.Matching;
 using TileExplorer.Tiles;
 using TileExplorer.UI;
@@ -9,6 +12,7 @@ using TileExplorer.Utilities;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace TileExplorer.Gameplay
 {
@@ -38,6 +42,12 @@ namespace TileExplorer.Gameplay
         private TileCatalogSO tileCatalog;
 
         [SerializeField]
+        private LevelCatalogSO levelCatalog;
+
+        [SerializeField]
+        private AudioCueCatalogSO audioCatalog;
+
+        [SerializeField]
         private LayerMask tileLayerMask = ~0;
 
         [Header("Animation Timings")]
@@ -63,14 +73,30 @@ namespace TileExplorer.Gameplay
         private bool hammerTargetingActive;
         private int activeHintTileId = -1;
         private int animationGeneration;
+        private bool isPaused;
+        private bool outcomeRecordedForRun;
 
         public GameSessionController Session => session;
+        public int ActiveLevelNumber { get; private set; }
+        public int ActiveLevelTileCount { get; private set; }
+        public LevelDefinitionSO ActiveLevelDefinition { get; private set; }
+        public bool IsPaused => isPaused;
 
         private void Awake()
         {
             if (mainCamera == null)
             {
                 mainCamera = Camera.main;
+            }
+
+            if (RuntimeServices.Audio is NullAudioService)
+            {
+                SoundService.EnsureInstance(audioCatalog, LevelSessionBridge.Progress.AudioEnabled);
+            }
+
+            if (RuntimeServices.Haptics is NullHapticsService)
+            {
+                RuntimeServices.Haptics = new MobileHapticsService(LevelSessionBridge.Progress.HapticsEnabled);
             }
 
             var poolRootGo = new GameObject("TilePool");
@@ -83,7 +109,7 @@ namespace TileExplorer.Gameplay
                 tilePool = new ComponentPool<TileView>(
                     tileViewPrefab,
                     poolContainer,
-                    prewarmCount: 27,
+                    prewarmCount: 45,
                     onRelease: v => v.ResetForPool());
             }
 
@@ -100,10 +126,27 @@ namespace TileExplorer.Gameplay
 
         private void Start()
         {
-            if (session == null)
+            if (session != null)
             {
-                StartSandboxLevel();
+                return;
             }
+
+            LevelCatalogSO catalog = levelCatalog != null ? levelCatalog : LevelSessionBridge.ActiveCatalog;
+            if (catalog != null && catalog.TotalLevels > 0)
+            {
+                int targetLevel = LevelSessionBridge.SelectedLevelNumber > 0
+                    ? LevelSessionBridge.SelectedLevelNumber
+                    : Mathf.Clamp(LevelSessionBridge.Progress.HighestUnlockedLevel, 1, catalog.TotalLevels);
+
+                LevelDefinitionSO levelDef = catalog.GetOrDefault(targetLevel);
+                if (levelDef != null)
+                {
+                    StartCuratedLevel(levelDef);
+                    return;
+                }
+            }
+
+            StartSandboxLevel();
         }
 
         private void OnEnable()
@@ -133,18 +176,52 @@ namespace TileExplorer.Gameplay
             pointerPositionAction?.Dispose();
         }
 
+        public void StartCuratedLevel(LevelDefinitionSO levelDef)
+        {
+            if (levelDef == null)
+            {
+                StartSandboxLevel();
+                return;
+            }
+
+            ActiveLevelDefinition = levelDef;
+            ActiveLevelNumber = levelDef.LevelNumber;
+            LevelSessionBridge.SelectedLevelNumber = levelDef.LevelNumber;
+
+            IReadOnlyList<TilePlacement> placements = levelDef.ToTilePlacements();
+            BeginBoardSession(placements);
+        }
+
         public void StartSandboxLevel(IReadOnlyList<TilePlacement> customPlacements = null)
+        {
+            ActiveLevelDefinition = null;
+            ActiveLevelNumber = 0;
+
+            IReadOnlyList<TilePlacement> placements = customPlacements ?? GameplaySandboxLevelProvider.CreateDefaultSandboxPlacements();
+            BeginBoardSession(placements);
+        }
+
+        private void BeginBoardSession(IReadOnlyList<TilePlacement> placements)
         {
             animationGeneration++;
             StopAllCoroutines();
             ClearAllActiveViews();
             SetHammerTargetingMode(false);
             activeHintTileId = -1;
+            isPaused = false;
+            outcomeRecordedForRun = false;
+            ActiveLevelTileCount = placements != null ? placements.Count : 0;
 
-            IReadOnlyList<TilePlacement> placements = customPlacements ?? GameplaySandboxLevelProvider.CreateDefaultSandboxPlacements();
+            if (hudView != null)
+            {
+                hudView.HidePause();
+                hudView.HideOutcome();
+            }
+
             var board = new BoardModel(placements);
             session = new GameSessionController(board, randomProvider: new SeededRandomProvider());
             session.OutcomeReached += HandleOutcomeReached;
+            RuntimeServices.StateController.TryTransitionTo(GameState.Playing);
 
             SpawnBoardViews();
             RefreshBoardAccessibilityAndHud();
@@ -162,6 +239,12 @@ namespace TileExplorer.Gameplay
             hudView.ShuffleClicked += HandleShuffleClicked;
             hudView.HammerClicked += HandleHammerClicked;
             hudView.RestartClicked += HandleRestartClicked;
+            hudView.PauseClicked += HandlePauseClicked;
+            hudView.ResumeClicked += HandleResumeClicked;
+            hudView.NextLevelClicked += HandleNextLevelClicked;
+            hudView.LevelMapClicked += HandleLevelMapClicked;
+            hudView.SoundToggleClicked += HandleSoundToggleClicked;
+            hudView.HapticsToggleClicked += HandleHapticsToggleClicked;
         }
 
         private void UnsubscribeHud()
@@ -176,6 +259,12 @@ namespace TileExplorer.Gameplay
             hudView.ShuffleClicked -= HandleShuffleClicked;
             hudView.HammerClicked -= HandleHammerClicked;
             hudView.RestartClicked -= HandleRestartClicked;
+            hudView.PauseClicked -= HandlePauseClicked;
+            hudView.ResumeClicked -= HandleResumeClicked;
+            hudView.NextLevelClicked -= HandleNextLevelClicked;
+            hudView.LevelMapClicked -= HandleLevelMapClicked;
+            hudView.SoundToggleClicked -= HandleSoundToggleClicked;
+            hudView.HapticsToggleClicked -= HandleHapticsToggleClicked;
         }
 
         private void SpawnBoardViews()
@@ -208,7 +297,7 @@ namespace TileExplorer.Gameplay
 
         private void HandlePointerPressed()
         {
-            if (session == null || session.IsGameOver || session.InputLock.IsLocked || mainCamera == null || pointerPositionAction == null)
+            if (isPaused || session == null || session.IsGameOver || session.InputLock.IsLocked || mainCamera == null || pointerPositionAction == null)
             {
                 return;
             }
@@ -246,9 +335,12 @@ namespace TileExplorer.Gameplay
             TileSelectResult result = session.TrySelectTile(instanceId);
             if (!result.Accepted)
             {
+                RuntimeServices.Audio.PlaySfx(AudioCueId.TileBlocked);
                 return;
             }
 
+            RuntimeServices.Audio.PlaySfx(AudioCueId.TileSelect);
+            RuntimeServices.Haptics.Trigger(HapticStrength.Light);
             ClearHintHighlight();
             StartCoroutine(AnimateTileSelectionSequence(result, animationGeneration));
         }
@@ -311,6 +403,8 @@ namespace TileExplorer.Gameplay
 
         private IEnumerator AnimateMatchedTriple(MatchResolutionResult match, int expectedGeneration)
         {
+            RuntimeServices.Audio.PlaySfx(AudioCueId.TripleMatch);
+            RuntimeServices.Haptics.Trigger(HapticStrength.Medium);
             int[] ids = { match.FirstInstanceId, match.SecondInstanceId, match.ThirdInstanceId };
             int pendingPops = 0;
 
@@ -339,7 +433,7 @@ namespace TileExplorer.Gameplay
 
         private void HandleHintClicked()
         {
-            if (session == null || session.IsGameOver || session.InputLock.IsLocked)
+            if (isPaused || session == null || session.IsGameOver || session.InputLock.IsLocked)
             {
                 return;
             }
@@ -351,6 +445,8 @@ namespace TileExplorer.Gameplay
                 return;
             }
 
+            RuntimeServices.Audio.PlaySfx(AudioCueId.BoosterUse);
+            RuntimeServices.Haptics.Trigger(HapticStrength.Light);
             ClearHintHighlight();
             activeHintTileId = hint.SuggestedInstanceId;
             if (boardViewsById.TryGetValue(activeHintTileId, out TileView hintView))
@@ -361,7 +457,7 @@ namespace TileExplorer.Gameplay
 
         private void HandleUndoClicked()
         {
-            if (session == null || session.IsGameOver || session.InputLock.IsLocked)
+            if (isPaused || session == null || session.IsGameOver || session.InputLock.IsLocked)
             {
                 return;
             }
@@ -375,6 +471,8 @@ namespace TileExplorer.Gameplay
                 return;
             }
 
+            RuntimeServices.Audio.PlaySfx(AudioCueId.BoosterUse);
+            RuntimeServices.Haptics.Trigger(HapticStrength.Light);
             StartCoroutine(AnimateUndoSequence(undo, animationGeneration));
         }
 
@@ -419,7 +517,7 @@ namespace TileExplorer.Gameplay
 
         private void HandleShuffleClicked()
         {
-            if (session == null || session.IsGameOver || session.InputLock.IsLocked)
+            if (isPaused || session == null || session.IsGameOver || session.InputLock.IsLocked)
             {
                 return;
             }
@@ -433,6 +531,8 @@ namespace TileExplorer.Gameplay
                 return;
             }
 
+            RuntimeServices.Audio.PlaySfx(AudioCueId.BoosterUse);
+            RuntimeServices.Haptics.Trigger(HapticStrength.Medium);
             StartCoroutine(AnimateShuffleSequence(animationGeneration));
         }
 
@@ -473,11 +573,12 @@ namespace TileExplorer.Gameplay
 
         private void HandleHammerClicked()
         {
-            if (session == null || session.IsGameOver || session.InputLock.IsLocked)
+            if (isPaused || session == null || session.IsGameOver || session.InputLock.IsLocked)
             {
                 return;
             }
 
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
             ClearHintHighlight();
             SetHammerTargetingMode(!hammerTargetingActive);
         }
@@ -491,6 +592,8 @@ namespace TileExplorer.Gameplay
                 return;
             }
 
+            RuntimeServices.Audio.PlaySfx(AudioCueId.BoosterUse);
+            RuntimeServices.Haptics.Trigger(HapticStrength.Medium);
             StartCoroutine(AnimateHammerSequence(hammer, animationGeneration));
         }
 
@@ -555,7 +658,91 @@ namespace TileExplorer.Gameplay
 
         private void HandleRestartClicked()
         {
-            StartSandboxLevel();
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            if (ActiveLevelDefinition != null)
+            {
+                StartCuratedLevel(ActiveLevelDefinition);
+            }
+            else
+            {
+                StartSandboxLevel();
+            }
+        }
+
+        private void HandlePauseClicked()
+        {
+            if (session == null || session.IsGameOver)
+            {
+                return;
+            }
+
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            isPaused = true;
+            SetHammerTargetingMode(false);
+            RuntimeServices.StateController.TryTransitionTo(GameState.Paused);
+            RefreshHudInteractability();
+            if (hudView != null)
+            {
+                ILevelProgressService progress = LevelSessionBridge.Progress;
+                hudView.ShowPause(ResolveHeaderTitle(), progress.AudioEnabled, progress.HapticsEnabled);
+            }
+        }
+
+        private void HandleResumeClicked()
+        {
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            isPaused = false;
+            RuntimeServices.StateController.TryTransitionTo(GameState.Playing);
+            if (hudView != null)
+            {
+                hudView.HidePause();
+            }
+
+            RefreshHudInteractability();
+        }
+
+        private void HandleNextLevelClicked()
+        {
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            LevelCatalogSO catalog = levelCatalog != null ? levelCatalog : LevelSessionBridge.ActiveCatalog;
+            if (catalog != null && ActiveLevelNumber > 0 && catalog.TryGetLevel(ActiveLevelNumber + 1, out LevelDefinitionSO nextLevel))
+            {
+                StartCuratedLevel(nextLevel);
+            }
+            else
+            {
+                HandleLevelMapClicked();
+            }
+        }
+
+        private void HandleLevelMapClicked()
+        {
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            RuntimeServices.StateController.TryTransitionTo(GameState.LevelMap);
+            SceneManager.LoadScene("LevelMap", LoadSceneMode.Single);
+        }
+
+        private void HandleSoundToggleClicked()
+        {
+            ILevelProgressService progress = LevelSessionBridge.Progress;
+            progress.SetAudioEnabled(!progress.AudioEnabled);
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            if (hudView != null)
+            {
+                hudView.RefreshPauseToggles(progress.AudioEnabled, progress.HapticsEnabled);
+            }
+        }
+
+        private void HandleHapticsToggleClicked()
+        {
+            ILevelProgressService progress = LevelSessionBridge.Progress;
+            progress.SetHapticsEnabled(!progress.HapticsEnabled);
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            RuntimeServices.Haptics.Trigger(HapticStrength.Light);
+            if (hudView != null)
+            {
+                hudView.RefreshPauseToggles(progress.AudioEnabled, progress.HapticsEnabled);
+            }
         }
 
         private void HandleOutcomeReached(MatchOutcome outcome)
@@ -572,7 +759,43 @@ namespace TileExplorer.Gameplay
                 return;
             }
 
-            hudView.ShowOutcome(session.Outcome == MatchOutcome.Won, session.MoveCount);
+            bool won = session.Outcome == MatchOutcome.Won;
+            int stars = 0;
+            int coinReward = 0;
+            bool hasNext = false;
+
+            if (!outcomeRecordedForRun)
+            {
+                outcomeRecordedForRun = true;
+                if (won)
+                {
+                    if (ActiveLevelDefinition != null)
+                    {
+                        stars = ActiveLevelDefinition.ComputeStars(session.MoveCount);
+                        coinReward = ActiveLevelDefinition.CoinReward;
+                        LevelCatalogSO catalog = levelCatalog != null ? levelCatalog : LevelSessionBridge.ActiveCatalog;
+                        int total = catalog != null && catalog.TotalLevels > 0 ? catalog.TotalLevels : CuratedLevelPackBuilder.TotalLevelCount;
+                        hasNext = ActiveLevelDefinition.LevelNumber < total;
+                        LevelSessionBridge.Progress.CompleteLevel(ActiveLevelDefinition.LevelNumber, stars, session.MoveCount, coinReward, total);
+                    }
+                    else
+                    {
+                        stars = 3;
+                    }
+
+                    RuntimeServices.StateController.TryTransitionTo(GameState.LevelComplete);
+                    RuntimeServices.Audio.PlaySfx(AudioCueId.LevelWin);
+                    RuntimeServices.Haptics.Trigger(HapticStrength.Success);
+                }
+                else
+                {
+                    RuntimeServices.StateController.TryTransitionTo(GameState.LevelFailed);
+                    RuntimeServices.Audio.PlaySfx(AudioCueId.LevelLose);
+                    RuntimeServices.Haptics.Trigger(HapticStrength.Failure);
+                }
+            }
+
+            hudView.ShowOutcome(won, session.MoveCount, stars, coinReward, hasNext);
         }
 
         private void SetHammerTargetingMode(bool active)
@@ -622,10 +845,20 @@ namespace TileExplorer.Gameplay
 
             if (hudView != null)
             {
-                hudView.SetHeader("Tile Explorer -- Sandbox", session.Board.RemainingCount, session.MoveCount);
+                hudView.SetHeader(ResolveHeaderTitle(), session.Board.RemainingCount, session.MoveCount);
                 hudView.HideOutcome();
                 RefreshHudInteractability();
             }
+        }
+
+        private string ResolveHeaderTitle()
+        {
+            if (ActiveLevelDefinition != null)
+            {
+                return $"Lv. {ActiveLevelDefinition.LevelNumber} -- {ActiveLevelDefinition.DisplayName}";
+            }
+
+            return "Tile Explorer -- Sandbox";
         }
 
         private void RefreshHudInteractability()
@@ -635,7 +868,7 @@ namespace TileExplorer.Gameplay
                 return;
             }
 
-            bool canInteract = !session.IsGameOver && !session.InputLock.IsLocked;
+            bool canInteract = !isPaused && !session.IsGameOver && !session.InputLock.IsLocked;
             hudView.UpdateBoosterInteractability(
                 canInteract,
                 session.CanUndo,

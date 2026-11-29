@@ -8,6 +8,8 @@
     "TileExplorer.Tray",
     "TileExplorer.Matching",
     "TileExplorer.Boosters",
+    "TileExplorer.Levels",
+    "TileExplorer.Audio",
     "TileExplorer.Gameplay",
     "TileExplorer.Tiles",
     "TileExplorer.UI",

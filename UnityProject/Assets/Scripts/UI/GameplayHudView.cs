@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace TileExplorer.UI
 {
     /// <summary>
-    /// Responsive SafeArea HUD view for Milestone 2 gameplay sandbox (boosters, counters, win/loss overlay).
+    /// Responsive SafeArea HUD view for Milestone 3 gameplay (header, pause menu, boosters, star/coin outcome overlays).
     /// </summary>
     public sealed class GameplayHudView : MonoBehaviour
     {
@@ -19,6 +19,9 @@ namespace TileExplorer.UI
 
         [SerializeField]
         private Button restartButton;
+
+        [SerializeField]
+        private Button pauseButton;
 
         [Header("Hammer Targeting Banner")]
         [SerializeField]
@@ -40,6 +43,34 @@ namespace TileExplorer.UI
         [SerializeField]
         private Button hammerButton;
 
+        [Header("Pause Overlay")]
+        [SerializeField]
+        private GameObject pauseOverlayRoot;
+
+        [SerializeField]
+        private TMP_Text pauseLevelLabel;
+
+        [SerializeField]
+        private Button resumeButton;
+
+        [SerializeField]
+        private Button pauseRestartButton;
+
+        [SerializeField]
+        private Button pauseMapButton;
+
+        [SerializeField]
+        private Button pauseSoundToggleButton;
+
+        [SerializeField]
+        private TMP_Text pauseSoundToggleLabel;
+
+        [SerializeField]
+        private Button pauseHapticsToggleButton;
+
+        [SerializeField]
+        private TMP_Text pauseHapticsToggleLabel;
+
         [Header("Outcome Overlay")]
         [SerializeField]
         private GameObject outcomeOverlayRoot;
@@ -48,16 +79,37 @@ namespace TileExplorer.UI
         private TMP_Text outcomeTitleLabel;
 
         [SerializeField]
+        private TMP_Text outcomeStarsLabel;
+
+        [SerializeField]
         private TMP_Text outcomeDetailLabel;
 
         [SerializeField]
+        private TMP_Text outcomeRewardLabel;
+
+        [SerializeField]
+        private Button nextLevelButton;
+
+        [SerializeField]
         private Button playAgainButton;
+
+        [SerializeField]
+        private TMP_Text playAgainButtonLabel;
+
+        [SerializeField]
+        private Button outcomeMapButton;
 
         public event Action HintClicked;
         public event Action UndoClicked;
         public event Action ShuffleClicked;
         public event Action HammerClicked;
         public event Action RestartClicked;
+        public event Action PauseClicked;
+        public event Action ResumeClicked;
+        public event Action NextLevelClicked;
+        public event Action LevelMapClicked;
+        public event Action SoundToggleClicked;
+        public event Action HapticsToggleClicked;
 
         private void Awake()
         {
@@ -67,8 +119,17 @@ namespace TileExplorer.UI
             if (hammerButton != null) hammerButton.onClick.AddListener(() => HammerClicked?.Invoke());
             if (restartButton != null) restartButton.onClick.AddListener(() => RestartClicked?.Invoke());
             if (playAgainButton != null) playAgainButton.onClick.AddListener(() => RestartClicked?.Invoke());
+            if (pauseButton != null) pauseButton.onClick.AddListener(() => PauseClicked?.Invoke());
+            if (resumeButton != null) resumeButton.onClick.AddListener(() => ResumeClicked?.Invoke());
+            if (pauseRestartButton != null) pauseRestartButton.onClick.AddListener(() => RestartClicked?.Invoke());
+            if (pauseMapButton != null) pauseMapButton.onClick.AddListener(() => LevelMapClicked?.Invoke());
+            if (pauseSoundToggleButton != null) pauseSoundToggleButton.onClick.AddListener(() => SoundToggleClicked?.Invoke());
+            if (pauseHapticsToggleButton != null) pauseHapticsToggleButton.onClick.AddListener(() => HapticsToggleClicked?.Invoke());
+            if (nextLevelButton != null) nextLevelButton.onClick.AddListener(() => NextLevelClicked?.Invoke());
+            if (outcomeMapButton != null) outcomeMapButton.onClick.AddListener(() => LevelMapClicked?.Invoke());
 
             HideOutcome();
+            HidePause();
             SetHammerTargetingMode(false);
         }
 
@@ -80,6 +141,14 @@ namespace TileExplorer.UI
             if (hammerButton != null) hammerButton.onClick.RemoveAllListeners();
             if (restartButton != null) restartButton.onClick.RemoveAllListeners();
             if (playAgainButton != null) playAgainButton.onClick.RemoveAllListeners();
+            if (pauseButton != null) pauseButton.onClick.RemoveAllListeners();
+            if (resumeButton != null) resumeButton.onClick.RemoveAllListeners();
+            if (pauseRestartButton != null) pauseRestartButton.onClick.RemoveAllListeners();
+            if (pauseMapButton != null) pauseMapButton.onClick.RemoveAllListeners();
+            if (pauseSoundToggleButton != null) pauseSoundToggleButton.onClick.RemoveAllListeners();
+            if (pauseHapticsToggleButton != null) pauseHapticsToggleButton.onClick.RemoveAllListeners();
+            if (nextLevelButton != null) nextLevelButton.onClick.RemoveAllListeners();
+            if (outcomeMapButton != null) outcomeMapButton.onClick.RemoveAllListeners();
         }
 
         public void SetHeader(string title, int remainingBoardTiles, int moveCount)
@@ -116,9 +185,47 @@ namespace TileExplorer.UI
             }
         }
 
-        public void ShowOutcome(bool victory, int moveCount)
+        public void ShowPause(string levelTitle, bool soundEnabled, bool hapticsEnabled)
+        {
+            if (pauseOverlayRoot != null)
+            {
+                pauseOverlayRoot.SetActive(true);
+            }
+
+            if (pauseLevelLabel != null)
+            {
+                pauseLevelLabel.text = levelTitle;
+            }
+
+            RefreshPauseToggles(soundEnabled, hapticsEnabled);
+        }
+
+        public void RefreshPauseToggles(bool soundEnabled, bool hapticsEnabled)
+        {
+            if (pauseSoundToggleLabel != null)
+            {
+                pauseSoundToggleLabel.text = soundEnabled ? "Sound SFX: ON" : "Sound SFX: OFF";
+            }
+
+            if (pauseHapticsToggleLabel != null)
+            {
+                pauseHapticsToggleLabel.text = hapticsEnabled ? "Haptics: ON" : "Haptics: OFF";
+            }
+        }
+
+        public void HidePause()
+        {
+            if (pauseOverlayRoot != null)
+            {
+                pauseOverlayRoot.SetActive(false);
+            }
+        }
+
+        public void ShowOutcome(bool victory, int moveCount, int starsEarned = 0, int coinReward = 0, bool hasNextLevel = false)
         {
             SetHammerTargetingMode(false);
+            HidePause();
+
             if (outcomeOverlayRoot != null)
             {
                 outcomeOverlayRoot.SetActive(true);
@@ -132,11 +239,41 @@ namespace TileExplorer.UI
                     : new Color(0.95f, 0.40f, 0.36f, 1f);
             }
 
+            if (outcomeStarsLabel != null)
+            {
+                outcomeStarsLabel.gameObject.SetActive(victory && starsEarned > 0);
+                if (victory && starsEarned > 0)
+                {
+                    int clamped = Mathf.Clamp(starsEarned, 1, 3);
+                    outcomeStarsLabel.text = $"{clamped} / 3 STARS";
+                }
+            }
+
             if (outcomeDetailLabel != null)
             {
                 outcomeDetailLabel.text = victory
                     ? $"All triples matched in {moveCount} moves."
                     : $"All 7 tray slots filled after {moveCount} moves.";
+            }
+
+            if (outcomeRewardLabel != null)
+            {
+                bool showReward = victory && coinReward > 0;
+                outcomeRewardLabel.gameObject.SetActive(showReward);
+                if (showReward)
+                {
+                    outcomeRewardLabel.text = $"+{coinReward} Coins";
+                }
+            }
+
+            if (nextLevelButton != null)
+            {
+                nextLevelButton.gameObject.SetActive(victory && hasNextLevel);
+            }
+
+            if (playAgainButtonLabel != null)
+            {
+                playAgainButtonLabel.text = victory ? "Replay" : "Retry";
             }
         }
 

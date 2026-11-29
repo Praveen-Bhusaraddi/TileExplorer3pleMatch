@@ -1,0 +1,130 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23b6c47adcda8ce408671da7087ca2cf, type: 3}
+  m_Name: Level_13
+  m_EditorClassIdentifier: TileExplorer.Levels::TileExplorer.Levels.LevelDefinitionSO
+  levelNumber: 13
+  levelId: level_13
+  displayName: Bridge Crossing
+  stage: 1
+  targetMovesForThreeStars: 27
+  targetMovesForTwoStars: 31
+  coinReward: 54
+  placements:
+  - layer: 0
+    gridX: -4
+    gridY: 2
+    tileTypeId: 1
+  - layer: 0
+    gridX: -2
+    gridY: 2
+    tileTypeId: 2
+  - layer: 0
+    gridX: 0
+    gridY: 2
+    tileTypeId: 0
+  - layer: 0
+    gridX: 2
+    gridY: 2
+    tileTypeId: 0
+  - layer: 0
+    gridX: 4
+    gridY: 2
+    tileTypeId: 2
+  - layer: 0
+    gridX: -4
+    gridY: 0
+    tileTypeId: 1
+  - layer: 0
+    gridX: -2
+    gridY: 0
+    tileTypeId: 4
+  - layer: 0
+    gridX: 0
+    gridY: 0
+    tileTypeId: 4
+  - layer: 0
+    gridX: 2
+    gridY: 0
+    tileTypeId: 0
+  - layer: 0
+    gridX: 4
+    gridY: 0
+    tileTypeId: 3
+  - layer: 0
+    gridX: -4
+    gridY: -2
+    tileTypeId: 5
+  - layer: 0
+    gridX: -2
+    gridY: -2
+    tileTypeId: 3
+  - layer: 0
+    gridX: 0
+    gridY: -2
+    tileTypeId: 4
+  - layer: 0
+    gridX: 2
+    gridY: -2
+    tileTypeId: 2
+  - layer: 0
+    gridX: 4
+    gridY: -2
+    tileTypeId: 2
+  - layer: 1
+    gridX: -3
+    gridY: 1
+    tileTypeId: 5
+  - layer: 1
+    gridX: -1
+    gridY: 1
+    tileTypeId: 2
+  - layer: 1
+    gridX: 1
+    gridY: 1
+    tileTypeId: 3
+  - layer: 1
+    gridX: 3
+    gridY: 1
+    tileTypeId: 1
+  - layer: 1
+    gridX: -3
+    gridY: -1
+    tileTypeId: 1
+  - layer: 1
+    gridX: -1
+    gridY: -1
+    tileTypeId: 0
+  - layer: 1
+    gridX: 1
+    gridY: -1
+    tileTypeId: 0
+  - layer: 1
+    gridX: 3
+    gridY: -1
+    tileTypeId: 1
+  - layer: 2
+    gridX: -2
+    gridY: 0
+    tileTypeId: 1
+  - layer: 2
+    gridX: 0
+    gridY: 0
+    tileTypeId: 0
+  - layer: 2
+    gridX: 2
+    gridY: 0
+    tileTypeId: 2
+  - layer: 2
+    gridX: 0
+    gridY: 2
+    tileTypeId: 5

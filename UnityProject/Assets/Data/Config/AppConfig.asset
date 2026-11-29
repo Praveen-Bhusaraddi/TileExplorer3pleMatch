@@ -15,4 +15,4 @@ MonoBehaviour:
   targetFrameRate: 60
   vSyncCount: 0
   lockPortraitOrientation: 1
-  initialSceneName: Gameplay
+  initialSceneName: MainMenu

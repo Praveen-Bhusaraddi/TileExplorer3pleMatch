@@ -59,10 +59,17 @@ namespace TileExplorer.Tests.PlayMode
             GameplaySceneController controller = Object.FindFirstObjectByType<GameplaySceneController>();
             Assert.That(controller, Is.Not.Null);
             Assert.That(controller.Session, Is.Not.Null);
-            Assert.That(controller.Session.Board.RemainingCount, Is.EqualTo(27));
-            Assert.That(Object.FindObjectsByType<TileView>(FindObjectsSortMode.None).Length, Is.EqualTo(27));
+            Assert.That(controller.ActiveLevelTileCount, Is.GreaterThan(0));
+            Assert.That(controller.Session.Board.RemainingCount, Is.EqualTo(controller.ActiveLevelTileCount));
+            Assert.That(Object.FindObjectsByType<TileView>(FindObjectsSortMode.None).Length, Is.EqualTo(controller.ActiveLevelTileCount));
             Assert.That(controller.Session.Tray.Count, Is.EqualTo(0));
             Assert.That(controller.Session.Outcome, Is.EqualTo(MatchOutcome.Playing));
+
+            // Explicitly verify the 27-tile 3-layer sandbox preset also initializes cleanly
+            controller.StartSandboxLevel();
+            yield return null;
+            Assert.That(controller.Session.Board.RemainingCount, Is.EqualTo(27));
+            Assert.That(Object.FindObjectsByType<TileView>(FindObjectsSortMode.None).Length, Is.EqualTo(27));
 
             // Load a minimal 3-tile playable board directly via StartSandboxLevel and complete it
             controller.StartSandboxLevel(new[]

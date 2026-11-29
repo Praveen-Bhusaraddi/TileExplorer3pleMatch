@@ -47,16 +47,20 @@ namespace TileExplorer.Tests.EditMode
         }
 
         [Test]
-        public void BuildSettings_ContainBootstrapGameplayAndTileTestInOrder()
+        public void BuildSettings_ContainAllMilestoneThreeScenesInOrder()
         {
             EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
-            Assert.That(scenes.Length, Is.GreaterThanOrEqualTo(3));
+            Assert.That(scenes.Length, Is.GreaterThanOrEqualTo(5));
             Assert.That(scenes[0].path, Is.EqualTo(MilestoneOneProjectSetup.BootstrapScenePath));
             Assert.That(scenes[0].enabled, Is.True);
-            Assert.That(scenes[1].path, Is.EqualTo(MilestoneTwoSandboxSetup.GameplayScenePath));
+            Assert.That(scenes[1].path, Is.EqualTo(MilestoneThreeProjectSetup.MainMenuScenePath));
             Assert.That(scenes[1].enabled, Is.True);
-            Assert.That(scenes[2].path, Is.EqualTo(MilestoneOneProjectSetup.TileTestScenePath));
+            Assert.That(scenes[2].path, Is.EqualTo(MilestoneThreeProjectSetup.LevelMapScenePath));
             Assert.That(scenes[2].enabled, Is.True);
+            Assert.That(scenes[3].path, Is.EqualTo(MilestoneTwoSandboxSetup.GameplayScenePath));
+            Assert.That(scenes[3].enabled, Is.True);
+            Assert.That(scenes[4].path, Is.EqualTo(MilestoneOneProjectSetup.TileTestScenePath));
+            Assert.That(scenes[4].enabled, Is.True);
         }
 
         [Test]
@@ -75,7 +79,7 @@ namespace TileExplorer.Tests.EditMode
             AppConfig config = AssetDatabase.LoadAssetAtPath<AppConfig>(MilestoneOneProjectSetup.AppConfigPath);
             Assert.That(config, Is.Not.Null);
             Assert.That(config.TargetFrameRate, Is.EqualTo(60));
-            Assert.That(config.InitialSceneName, Is.EqualTo("Gameplay"));
+            Assert.That(config.InitialSceneName, Is.EqualTo("MainMenu"));
 
             GameObject tilePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(MilestoneOneProjectSetup.TilePrefabPath);
             Assert.That(tilePrefab, Is.Not.Null);

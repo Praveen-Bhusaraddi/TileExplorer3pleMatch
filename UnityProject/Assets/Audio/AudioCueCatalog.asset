@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e2bd8e6b230cd742b278d669a7a8a03, type: 3}
+  m_Name: AudioCueCatalog
+  m_EditorClassIdentifier: TileExplorer.Audio::TileExplorer.Audio.AudioCueCatalogSO
+  cues:
+  - cueId: 0
+    clip: {fileID: 8300000, guid: 6c6eef8f97854f94a897ed2c0b99883d, type: 3}
+    volume: 0.55
+  - cueId: 1
+    clip: {fileID: 8300000, guid: c6797554ecfd1a74f9ac348a4debee34, type: 3}
+    volume: 0.65
+  - cueId: 2
+    clip: {fileID: 8300000, guid: 732e2eecd82b5d04abd7e4088f222096, type: 3}
+    volume: 0.5
+  - cueId: 3
+    clip: {fileID: 8300000, guid: b8a12ffce2c71ce4da2fb545f806a1ef, type: 3}
+    volume: 0.72
+  - cueId: 4
+    clip: {fileID: 8300000, guid: fd99085fa62c81446a479fadac99afe1, type: 3}
+    volume: 0.68
+  - cueId: 5
+    clip: {fileID: 8300000, guid: 5c2c801d27a6cf745b95dde54fb1886e, type: 3}
+    volume: 0.78
+  - cueId: 6
+    clip: {fileID: 8300000, guid: 1a0c7b0741e6c48449d155b54b960e9c, type: 3}
+    volume: 0.72
+  - cueId: 7
+    clip: {fileID: 8300000, guid: a7e580518c19f384aa0684f10427b7fb, type: 3}
+    volume: 0.5

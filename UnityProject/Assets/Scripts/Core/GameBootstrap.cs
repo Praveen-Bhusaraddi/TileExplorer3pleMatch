@@ -32,6 +32,7 @@ namespace TileExplorer.Core
 
             AppRuntimeDefaults.Apply(appConfig);
             StateController = new GameStateController(GameState.Bootstrapping);
+            RuntimeServices.StateController = StateController;
         }
 
         private IEnumerator Start()
@@ -48,9 +49,10 @@ namespace TileExplorer.Core
                 yield break;
             }
 
+            GameState targetState = ResolveStateForScene(targetScene);
             if (SceneManager.GetActiveScene().name == targetScene)
             {
-                StateController.TryTransitionTo(GameState.TestSandbox);
+                StateController.TryTransitionTo(targetState);
                 yield break;
             }
 
@@ -66,7 +68,18 @@ namespace TileExplorer.Core
                 yield return null;
             }
 
-            StateController.TryTransitionTo(GameState.TestSandbox);
+            StateController.TryTransitionTo(targetState);
+        }
+
+        private static GameState ResolveStateForScene(string sceneName)
+        {
+            switch (sceneName)
+            {
+                case "MainMenu": return GameState.MainMenu;
+                case "LevelMap": return GameState.LevelMap;
+                case "Gameplay": return GameState.Playing;
+                default: return GameState.TestSandbox;
+            }
         }
 
         private void OnDestroy()

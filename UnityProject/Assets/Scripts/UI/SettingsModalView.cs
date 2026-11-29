@@ -1,0 +1,117 @@
+using System;
+using TileExplorer.Core;
+using TileExplorer.Levels;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TileExplorer.UI
+{
+    /// <summary>
+    /// Reusable settings modal managing Audio SFX, Haptics, and local progress reset.
+    /// </summary>
+    public sealed class SettingsModalView : MonoBehaviour
+    {
+        [SerializeField] private GameObject modalRoot;
+        [SerializeField] private Button soundToggleButton;
+        [SerializeField] private TMP_Text soundToggleLabel;
+        [SerializeField] private Button hapticsToggleButton;
+        [SerializeField] private TMP_Text hapticsToggleLabel;
+        [SerializeField] private Button resetProgressButton;
+        [SerializeField] private TMP_Text resetProgressLabel;
+        [SerializeField] private Button closeButton;
+
+        private bool confirmResetArmed;
+
+        public event Action ProgressReset;
+
+        private void Awake()
+        {
+            if (soundToggleButton != null) soundToggleButton.onClick.AddListener(HandleSoundToggle);
+            if (hapticsToggleButton != null) hapticsToggleButton.onClick.AddListener(HandleHapticsToggle);
+            if (resetProgressButton != null) resetProgressButton.onClick.AddListener(HandleResetClicked);
+            if (closeButton != null) closeButton.onClick.AddListener(Hide);
+            Hide();
+        }
+
+        private void OnDestroy()
+        {
+            if (soundToggleButton != null) soundToggleButton.onClick.RemoveAllListeners();
+            if (hapticsToggleButton != null) hapticsToggleButton.onClick.RemoveAllListeners();
+            if (resetProgressButton != null) resetProgressButton.onClick.RemoveAllListeners();
+            if (closeButton != null) closeButton.onClick.RemoveAllListeners();
+        }
+
+        public void Show()
+        {
+            confirmResetArmed = false;
+            RefreshLabels();
+            if (modalRoot != null)
+            {
+                modalRoot.SetActive(true);
+            }
+        }
+
+        public void Hide()
+        {
+            confirmResetArmed = false;
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            if (modalRoot != null)
+            {
+                modalRoot.SetActive(false);
+            }
+        }
+
+        public void RefreshLabels()
+        {
+            ILevelProgressService progress = LevelSessionBridge.Progress;
+            if (soundToggleLabel != null)
+            {
+                soundToggleLabel.text = progress.AudioEnabled ? "Sound SFX: ON" : "Sound SFX: OFF";
+            }
+
+            if (hapticsToggleLabel != null)
+            {
+                hapticsToggleLabel.text = progress.HapticsEnabled ? "Haptics: ON" : "Haptics: OFF";
+            }
+
+            if (resetProgressLabel != null)
+            {
+                resetProgressLabel.text = confirmResetArmed ? "Tap Again to Confirm Reset" : "Reset Local Progress";
+            }
+        }
+
+        private void HandleSoundToggle()
+        {
+            ILevelProgressService progress = LevelSessionBridge.Progress;
+            progress.SetAudioEnabled(!progress.AudioEnabled);
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            RefreshLabels();
+        }
+
+        private void HandleHapticsToggle()
+        {
+            ILevelProgressService progress = LevelSessionBridge.Progress;
+            progress.SetHapticsEnabled(!progress.HapticsEnabled);
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            RuntimeServices.Haptics.Trigger(HapticStrength.Light);
+            RefreshLabels();
+        }
+
+        private void HandleResetClicked()
+        {
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            if (!confirmResetArmed)
+            {
+                confirmResetArmed = true;
+                RefreshLabels();
+                return;
+            }
+
+            confirmResetArmed = false;
+            LevelSessionBridge.Progress.ResetProgress();
+            RefreshLabels();
+            ProgressReset?.Invoke();
+        }
+    }
+}

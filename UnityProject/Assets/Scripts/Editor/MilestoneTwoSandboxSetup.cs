@@ -431,7 +431,7 @@ namespace TileExplorer.Editor
             return hudView;
         }
 
-        private static GameObject CreateUiPanel(
+        internal static GameObject CreateUiPanel(
             string name,
             Transform parent,
             Vector2 anchorMin,
@@ -454,7 +454,7 @@ namespace TileExplorer.Editor
             return go;
         }
 
-        private static TMP_Text CreateTmpLabel(
+        internal static TMP_Text CreateTmpLabel(
             string name,
             Transform parent,
             Vector2 anchorMin,
@@ -484,7 +484,7 @@ namespace TileExplorer.Editor
             return label;
         }
 
-        private static Button CreateUiButton(
+        internal static Button CreateUiButton(
             string name,
             Transform parent,
             Vector2 anchorMin,
@@ -508,7 +508,7 @@ namespace TileExplorer.Editor
             return button;
         }
 
-        private static void UpdateAppConfigInitialScene(string sceneName)
+        internal static void UpdateAppConfigInitialScene(string sceneName)
         {
             AppConfig config = AssetDatabase.LoadAssetAtPath<AppConfig>(MilestoneOneProjectSetup.AppConfigPath);
             if (config == null)
@@ -550,7 +550,7 @@ namespace TileExplorer.Editor
             return mat;
         }
 
-        private static TMP_FontAsset FindDefaultTmpFont()
+        internal static TMP_FontAsset FindDefaultTmpFont()
         {
             string[] guids = AssetDatabase.FindAssets("LiberationSans SDF t:TMP_FontAsset");
             if (guids.Length == 0) guids = AssetDatabase.FindAssets("t:TMP_FontAsset");
@@ -563,7 +563,7 @@ namespace TileExplorer.Editor
             return null;
         }
 
-        private static void EnsureFolder(string assetFolderPath)
+        internal static void EnsureFolder(string assetFolderPath)
         {
             if (string.IsNullOrEmpty(assetFolderPath)) return;
             string normalized = assetFolderPath.Replace('\\', '/');

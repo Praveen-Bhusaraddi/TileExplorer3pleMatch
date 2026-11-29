@@ -1,0 +1,19 @@
+{
+  "name": "TileExplorer.Levels",
+  "rootNamespace": "TileExplorer.Levels",
+  "references": [
+    "TileExplorer.Core",
+    "TileExplorer.Board",
+    "TileExplorer.Tray",
+    "TileExplorer.Matching"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

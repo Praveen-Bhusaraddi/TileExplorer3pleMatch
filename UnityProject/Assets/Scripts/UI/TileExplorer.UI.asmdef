@@ -5,6 +5,8 @@
     "TileExplorer.Core",
     "TileExplorer.Board",
     "TileExplorer.Boosters",
+    "TileExplorer.Levels",
+    "TileExplorer.Tiles",
     "TileExplorer.Utilities",
     "Unity.TextMeshPro",
     "UnityEngine.UI"

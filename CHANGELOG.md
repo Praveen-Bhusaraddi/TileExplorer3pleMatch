@@ -2,6 +2,16 @@
 
 All notable milestone progress for **Tile Explorer -- 3ple Match** will be documented in this file.
 
+## [0.3.0] - Milestone 3 (Completed)
+
+- Built `TileExplorer.Levels` assembly: `DifficultyStage` (`Beginner 1-10`, `Explorer 11-20`, `Adventurer 21-30`), `LevelDefinitionSO`, `LevelCatalogSO`, `CuratedLevelPackBuilder`, deterministic DFS forward solvability `LevelValidator`, `ILevelProgressService` / `LocalLevelProgressService`, and `LevelSessionBridge`.
+- Generated and validated all 30 curated levels (`Assets/Data/Levels/Level_01.asset`..`Level_30.asset` + `LevelCatalog.asset`) ranging from 12-tile flat onboarding boards up to 45-tile 4-layer Adventurer boards.
+- Built `TileExplorer.Audio` (`AudioCueCatalogSO`, `SoundService`, `MobileHapticsService`) and procedural WAV SFX generator producing 8 clips in `Assets/Audio/SFX/`.
+- Built `MainMenu.unity` (`MainMenuController`, `SettingsModalView`, 3D rotating showcase tiles) and scrollable 3-chapter 30-node `LevelMap.unity` (`LevelMapController`, `LevelNodeView`).
+- Upgraded `Gameplay.unity`, `GameplayHudView`, and `GameplaySceneController` with level loading, Pause overlay (Audio/Haptics toggles, Resume, Restart, Map), Win overlay (1-3 Star rating, coin rewards, Next Level, Replay, Map), Loss overlay, and synchronized SFX/haptics.
+- Updated `AppConfig.asset` to boot into `MainMenu` and updated Build Settings order (`Bootstrap`, `MainMenu`, `LevelMap`, `Gameplay`, `TileTest`).
+- Verified with EditMode (20/20 passed), PlayMode (5/5 passed), live visual captures across all 3 screens, and Android IL2CPP ARM64 APK build (`Builds/Android/TileExplorer.apk`).
+
 ## [0.2.0] - Milestone 2 (Completed)
 
 - Built pure C# core puzzle engine separated into modular assembly definitions (`TileExplorer.Board`, `TileExplorer.Tray`, `TileExplorer.Matching`, `TileExplorer.Boosters`, `TileExplorer.Gameplay`, `TileExplorer.UI`).

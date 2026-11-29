@@ -9,6 +9,12 @@ EditorBuildSettings:
     path: Assets/Scenes/Bootstrap.unity
     guid: 272753a8542470343addc5b923b6b628
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: db59de8b551670c42a369eb279ccd422
+  - enabled: 1
+    path: Assets/Scenes/LevelMap.unity
+    guid: a101dd64776f0dc429989f6ff1262a4c
+  - enabled: 1
     path: Assets/Scenes/Gameplay.unity
     guid: e43c61ee6240abc4a81153c6925fb1b6
   - enabled: 1
