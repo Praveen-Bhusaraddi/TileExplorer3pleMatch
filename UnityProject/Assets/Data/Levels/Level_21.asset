@@ -16,14 +16,14 @@ MonoBehaviour:
   levelId: level_21
   displayName: Vault Entrance
   stage: 2
-  targetMovesForThreeStars: 36
-  targetMovesForTwoStars: 40
+  targetMovesForThreeStars: 69
+  targetMovesForTwoStars: 73
   coinReward: 80
   placements:
   - layer: 0
     gridX: -4
     gridY: 3
-    tileTypeId: 3
+    tileTypeId: 8
   - layer: 0
     gridX: -2
     gridY: 3
@@ -31,136 +31,268 @@ MonoBehaviour:
   - layer: 0
     gridX: 0
     gridY: 3
-    tileTypeId: 17
+    tileTypeId: 10
   - layer: 0
     gridX: 2
     gridY: 3
-    tileTypeId: 7
+    tileTypeId: 16
   - layer: 0
     gridX: 4
     gridY: 3
-    tileTypeId: 6
-  - layer: 0
-    gridX: -4
-    gridY: 1
-    tileTypeId: 3
-  - layer: 0
-    gridX: -2
-    gridY: 1
-    tileTypeId: 17
-  - layer: 0
-    gridX: 0
-    gridY: 1
-    tileTypeId: 8
-  - layer: 0
-    gridX: 2
-    gridY: 1
-    tileTypeId: 7
-  - layer: 0
-    gridX: 4
-    gridY: 1
     tileTypeId: 16
   - layer: 0
     gridX: -4
-    gridY: -1
-    tileTypeId: 6
+    gridY: 1
+    tileTypeId: 0
   - layer: 0
     gridX: -2
-    gridY: -1
-    tileTypeId: 3
+    gridY: 1
+    tileTypeId: 9
   - layer: 0
     gridX: 0
-    gridY: -1
+    gridY: 1
     tileTypeId: 8
   - layer: 0
     gridX: 2
+    gridY: 1
+    tileTypeId: 9
+  - layer: 0
+    gridX: 4
+    gridY: 1
+    tileTypeId: 12
+  - layer: 0
+    gridX: -4
+    gridY: -1
+    tileTypeId: 12
+  - layer: 0
+    gridX: -2
+    gridY: -1
+    tileTypeId: 9
+  - layer: 0
+    gridX: 0
     gridY: -1
     tileTypeId: 0
+  - layer: 0
+    gridX: 2
+    gridY: -1
+    tileTypeId: 13
   - layer: 0
     gridX: 4
     gridY: -1
-    tileTypeId: 6
+    tileTypeId: 10
   - layer: 0
     gridX: -4
     gridY: -3
-    tileTypeId: 0
+    tileTypeId: 13
   - layer: 0
     gridX: -2
     gridY: -3
+    tileTypeId: 2
+  - layer: 0
+    gridX: 0
+    gridY: -3
+    tileTypeId: 12
+  - layer: 0
+    gridX: 2
+    gridY: -3
+    tileTypeId: 16
+  - layer: 0
+    gridX: 4
+    gridY: -3
+    tileTypeId: 8
+  - layer: 0
+    gridX: -6
+    gridY: -2
+    tileTypeId: 0
+  - layer: 0
+    gridX: -6
+    gridY: 2
     tileTypeId: 11
   - layer: 0
-    gridX: 0
-    gridY: -3
+    gridX: 6
+    gridY: -2
     tileTypeId: 0
   - layer: 0
-    gridX: 2
-    gridY: -3
-    tileTypeId: 16
-  - layer: 0
-    gridX: 4
-    gridY: -3
-    tileTypeId: 16
+    gridX: 6
+    gridY: 2
+    tileTypeId: 10
   - layer: 1
     gridX: -3
-    gridY: 2
-    tileTypeId: 11
-  - layer: 1
-    gridX: -1
-    gridY: 2
-    tileTypeId: 7
-  - layer: 1
-    gridX: 1
-    gridY: 2
+    gridY: 3
     tileTypeId: 2
   - layer: 1
-    gridX: 3
-    gridY: 2
+    gridX: -1
+    gridY: 3
+    tileTypeId: 14
+  - layer: 1
+    gridX: 1
+    gridY: 3
     tileTypeId: 1
   - layer: 1
+    gridX: 3
+    gridY: 3
+    tileTypeId: 3
+  - layer: 1
     gridX: -3
-    gridY: 0
+    gridY: 1
     tileTypeId: 2
   - layer: 1
     gridX: -1
-    gridY: 0
+    gridY: 1
+    tileTypeId: 10
+  - layer: 1
+    gridX: 1
+    gridY: 1
+    tileTypeId: 5
+  - layer: 1
+    gridX: 3
+    gridY: 1
+    tileTypeId: 3
+  - layer: 1
+    gridX: -3
+    gridY: -1
+    tileTypeId: 0
+  - layer: 1
+    gridX: -1
+    gridY: -1
+    tileTypeId: 14
+  - layer: 1
+    gridX: 1
+    gridY: -1
+    tileTypeId: 3
+  - layer: 1
+    gridX: 3
+    gridY: -1
+    tileTypeId: 4
+  - layer: 1
+    gridX: -3
+    gridY: -3
+    tileTypeId: 4
+  - layer: 1
+    gridX: -1
+    gridY: -3
+    tileTypeId: 5
+  - layer: 1
+    gridX: 1
+    gridY: -3
+    tileTypeId: 14
+  - layer: 1
+    gridX: 3
+    gridY: -3
+    tileTypeId: 9
+  - layer: 2
+    gridX: -2
+    gridY: 2
+    tileTypeId: 5
+  - layer: 2
+    gridX: 0
+    gridY: 2
     tileTypeId: 17
-  - layer: 1
-    gridX: 1
-    gridY: 0
-    tileTypeId: 11
-  - layer: 1
-    gridX: 3
-    gridY: 0
-    tileTypeId: 1
-  - layer: 1
-    gridX: -3
-    gridY: -2
-    tileTypeId: 14
-  - layer: 1
-    gridX: -1
-    gridY: -2
-    tileTypeId: 14
-  - layer: 1
-    gridX: 1
-    gridY: -2
-    tileTypeId: 2
-  - layer: 1
-    gridX: 3
-    gridY: -2
-    tileTypeId: 15
+  - layer: 2
+    gridX: 2
+    gridY: 2
+    tileTypeId: 5
   - layer: 2
     gridX: -2
     gridY: 0
-    tileTypeId: 15
+    tileTypeId: 2
   - layer: 2
     gridX: 0
     gridY: 0
-    tileTypeId: 14
+    tileTypeId: 5
   - layer: 2
     gridX: 2
     gridY: 0
-    tileTypeId: 15
+    tileTypeId: 1
+  - layer: 2
+    gridX: -2
+    gridY: -2
+    tileTypeId: 4
+  - layer: 2
+    gridX: 0
+    gridY: -2
+    tileTypeId: 2
+  - layer: 2
+    gridX: 2
+    gridY: -2
+    tileTypeId: 9
+  - layer: 2
+    gridX: -4
+    gridY: 0
+    tileTypeId: 1
+  - layer: 2
+    gridX: 4
+    gridY: 0
+    tileTypeId: 8
+  - layer: 2
+    gridX: 0
+    gridY: -4
+    tileTypeId: 11
   - layer: 3
+    gridX: -3
+    gridY: 1
+    tileTypeId: 11
+  - layer: 3
+    gridX: -1
+    gridY: 1
+    tileTypeId: 17
+  - layer: 3
+    gridX: 1
+    gridY: 1
+    tileTypeId: 6
+  - layer: 3
+    gridX: 3
+    gridY: 1
+    tileTypeId: 10
+  - layer: 3
+    gridX: -3
+    gridY: -1
+    tileTypeId: 7
+  - layer: 3
+    gridX: -1
+    gridY: -1
+    tileTypeId: 5
+  - layer: 3
+    gridX: 1
+    gridY: -1
+    tileTypeId: 13
+  - layer: 3
+    gridX: 3
+    gridY: -1
+    tileTypeId: 6
+  - layer: 3
+    gridX: -1
+    gridY: 3
+    tileTypeId: 9
+  - layer: 3
+    gridX: 1
+    gridY: 3
+    tileTypeId: 8
+  - layer: 4
+    gridX: -2
+    gridY: 1
+    tileTypeId: 2
+  - layer: 4
+    gridX: 0
+    gridY: 1
+    tileTypeId: 6
+  - layer: 4
+    gridX: 2
+    gridY: 1
+    tileTypeId: 10
+  - layer: 4
+    gridX: -2
+    gridY: -1
+    tileTypeId: 7
+  - layer: 4
+    gridX: 0
+    gridY: -1
+    tileTypeId: 17
+  - layer: 4
+    gridX: 2
+    gridY: -1
+    tileTypeId: 7
+  - layer: 5
     gridX: 0
     gridY: 0
-    tileTypeId: 1
+    tileTypeId: 0

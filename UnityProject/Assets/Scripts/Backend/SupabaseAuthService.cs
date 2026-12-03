@@ -31,6 +31,7 @@ namespace TileExplorer.Backend
         Task<AuthResult> SignInWithEmailAsync(string email, string password);
         Task<AuthResult> LinkEmailToGuestAsync(string email, string password);
         Task<bool> RefreshSessionIfNeededAsync(int leewaySeconds = 60);
+        Task<AuthResult> DeleteAccountAsync();
         Task SignOutAsync();
     }
 
@@ -229,6 +230,44 @@ namespace TileExplorer.Backend
 
             AuthResult refreshed = HandleSessionResponse(response, "Session refresh failed.", expectImmediateSession: true);
             return refreshed.Success;
+        }
+
+        public async Task<AuthResult> DeleteAccountAsync()
+        {
+            if (!IsSignedIn)
+            {
+                return new AuthResult(false, false, "Sign in first before deleting your cloud account.", CurrentSession);
+            }
+
+            bool refreshed = await RefreshSessionIfNeededAsync();
+            if (!refreshed && !IsSignedIn)
+            {
+                return new AuthResult(false, false, "Session expired. Please sign in again.", null);
+            }
+
+            HttpResponseData response = await client.SendAsync(
+                "POST",
+                "/functions/v1/delete-account",
+                "{}",
+                bearerJwt: CurrentSession.accessToken);
+
+            if (!response.IsSuccess)
+            {
+                return new AuthResult(
+                    false,
+                    false,
+                    SupabaseBackendClient.ExtractErrorMessage(response, "Unable to delete cloud account."),
+                    CurrentSession);
+            }
+
+            if (localSave != null)
+            {
+                localSave.ClearCloudSession();
+                localSave.ResetProgress();
+                localSave.SetDisplayName("Explorer");
+            }
+
+            return new AuthResult(true, false, string.Empty, CurrentSession);
         }
 
         public Task SignOutAsync()

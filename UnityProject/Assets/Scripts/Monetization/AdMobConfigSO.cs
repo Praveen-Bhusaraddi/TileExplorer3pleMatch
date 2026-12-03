@@ -40,14 +40,14 @@ namespace TileExplorer.Monetization
         [SerializeField] private string iosRewardedUnitId = GoogleIosTestRewardedId;
 
         [Header("Frequency Policy (Section 8.1)")]
-        [SerializeField, Min(2)] private int minimumLevelForInterstitial = 2;
+        [SerializeField, Min(1)] private int minimumLevelForInterstitial = 2;
         [SerializeField, Min(1)] private int interstitialIntervalLevels = 3;
         [SerializeField, Min(0)] private int postFullScreenAdCooldownSeconds = 60;
         [SerializeField, Min(1)] private int rewardedCoinsAmount = 50;
         [SerializeField] private bool showHomeShopBanner = true;
 
         public bool UseTestAdsOnly => useTestAdsOnly;
-        public int MinimumLevelForInterstitial => Math.Max(2, minimumLevelForInterstitial);
+        public int MinimumLevelForInterstitial => Math.Max(1, minimumLevelForInterstitial);
         public int InterstitialIntervalLevels => Math.Max(1, interstitialIntervalLevels);
         public int PostFullScreenAdCooldownSeconds => Math.Max(0, postFullScreenAdCooldownSeconds);
         public int RewardedCoinsAmount => Math.Max(1, rewardedCoinsAmount);
@@ -94,6 +94,20 @@ namespace TileExplorer.Monetization
             postFullScreenAdCooldownSeconds = 60;
             rewardedCoinsAmount = 50;
             showHomeShopBanner = true;
+        }
+
+        public void SetPacingForShippingOrTestingEditorOnly(
+            int minLevel,
+            int intervalLevels,
+            int cooldownSeconds,
+            int rewardedCoins = 50,
+            bool enableBanners = true)
+        {
+            minimumLevelForInterstitial = Math.Max(1, minLevel);
+            interstitialIntervalLevels = Math.Max(1, intervalLevels);
+            postFullScreenAdCooldownSeconds = Math.Max(0, cooldownSeconds);
+            rewardedCoinsAmount = Math.Max(1, rewardedCoins);
+            showHomeShopBanner = enableBanners;
         }
 
         private void OnValidate()

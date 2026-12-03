@@ -17,11 +17,11 @@ namespace TileExplorer.Tests.EditMode
     public sealed class MilestoneThreeLevelAndAudioTests
     {
         [Test]
-        public void LevelCatalog_HasAll30CuratedLevels_AllValidAndSolvable()
+        public void LevelCatalog_HasAllCuratedLevels_AllValidAndSolvable()
         {
             LevelCatalogSO catalog = AssetDatabase.LoadAssetAtPath<LevelCatalogSO>(MilestoneThreeProjectSetup.LevelCatalogPath);
             Assert.That(catalog, Is.Not.Null, "LevelCatalog.asset must exist.");
-            Assert.That(catalog.TotalLevels, Is.EqualTo(30));
+            Assert.That(catalog.TotalLevels, Is.EqualTo(CuratedLevelPackBuilder.TotalLevelCount));
 
             var seenNumbers = new HashSet<int>();
             for (int i = 0; i < catalog.Levels.Count; i++)
@@ -183,7 +183,7 @@ namespace TileExplorer.Tests.EditMode
                 Assert.That(map, Is.Not.Null);
                 var so = new SerializedObject(map);
                 Assert.That(so.FindProperty("levelCatalog").objectReferenceValue, Is.Not.Null);
-                Assert.That(so.FindProperty("levelNodes").arraySize, Is.EqualTo(30));
+                Assert.That(so.FindProperty("levelNodes").arraySize, Is.EqualTo(CuratedLevelPackBuilder.TotalLevelCount));
             }
             finally
             {

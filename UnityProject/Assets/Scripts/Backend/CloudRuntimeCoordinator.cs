@@ -235,6 +235,14 @@ namespace TileExplorer.Backend
             return remoteUpdated;
         }
 
+        public async Task<AuthResult> DeleteAccountAsync()
+        {
+            EnsureInitialized();
+            AuthResult result = await AuthService.DeleteAccountAsync();
+            NotifyStateChanged();
+            return result;
+        }
+
         public async Task SignOutAsync()
         {
             EnsureInitialized();

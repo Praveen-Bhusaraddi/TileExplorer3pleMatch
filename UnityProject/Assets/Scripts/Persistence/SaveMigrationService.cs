@@ -79,6 +79,15 @@ namespace TileExplorer.Persistence
             data.hammers = Math.Max(0, data.hammers);
             data.dailyRewardStreakDay = Math.Clamp(data.dailyRewardStreakDay, 0, 7);
             data.levelsCompletedSinceInterstitial = Math.Max(0, data.levelsCompletedSinceInterstitial);
+            data.piggyBankCoins = Math.Clamp(data.piggyBankCoins, 0, 500);
+            data.winStreak = Math.Max(0, data.winStreak);
+            data.currentLevelFailures = Math.Max(0, data.currentLevelFailures);
+            data.claimedStarChests = Math.Max(0, data.claimedStarChests);
+            if (string.IsNullOrWhiteSpace(data.languageCode))
+            {
+                data.languageCode = "English";
+            }
+            data.lastWheelSpinUtcDate ??= string.Empty;
             data.premiumValidUntilUtc ??= string.Empty;
             data.lastDailyClaimUtcDate ??= string.Empty;
             data.lastFullScreenAdUtc ??= string.Empty;

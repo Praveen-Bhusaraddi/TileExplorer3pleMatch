@@ -22,10 +22,14 @@ namespace TileExplorer.UI
 
         [Header("Full-Screen Test Ad Modal")]
         [SerializeField] private GameObject fullScreenModalRoot;
+        [SerializeField] private TMP_Text headerTitleLabel;
         [SerializeField] private TMP_Text modalTitleLabel;
         [SerializeField] private TMP_Text modalUnitLabel;
         [SerializeField] private TMP_Text modalDescriptionLabel;
+        [SerializeField] private GameObject rewardedArtGroup;
         [SerializeField] private Button completeAdButton;
+        [SerializeField] private Image completeAdButtonImage;
+        [SerializeField] private GameObject completeButtonPlayIcon;
         [SerializeField] private TMP_Text completeAdButtonLabel;
         [SerializeField] private Button skipAdButton;
         [SerializeField] private TMP_Text skipAdButtonLabel;
@@ -87,7 +91,7 @@ namespace TileExplorer.UI
 
             if (bannerUnitLabel != null)
             {
-                bannerUnitLabel.text = $"TEST BANNER AD • {adUnitId}";
+                bannerUnitLabel.text = $"Google Test Banner  •  {adUnitId}";
             }
         }
 
@@ -105,9 +109,9 @@ namespace TileExplorer.UI
                 isRewarded: false,
                 title: "AdMob Test Interstitial Ad",
                 adUnitId: adUnitId,
-                description: "Natural break between levels. Live SDK displays Google Mobile Ads interstitial.",
+                description: "Interstitial break after completing level.\nTap Continue Game to proceed.",
                 completeText: "Continue Game",
-                showSkip: false);
+                showSkip: true);
         }
 
         public Task<bool> ShowRewardedAsync(string adUnitId, string rewardDescription)
@@ -117,7 +121,7 @@ namespace TileExplorer.UI
                 title: "AdMob Test Rewarded Video Ad",
                 adUnitId: adUnitId,
                 description: rewardDescription,
-                completeText: "Simulate Ad Completed (Claim)",
+                completeText: "Watch",
                 showSkip: true);
         }
 
@@ -147,8 +151,42 @@ namespace TileExplorer.UI
             currentAdIsRewarded = isRewarded;
             activeAdCompletion = new TaskCompletionSource<bool>();
 
-            if (modalTitleLabel != null) modalTitleLabel.text = title;
-            if (modalUnitLabel != null) modalUnitLabel.text = $"Test Unit: {adUnitId}";
+            if (headerTitleLabel != null)
+            {
+                headerTitleLabel.text = isRewarded
+                    ? (!string.IsNullOrEmpty(description) && description.Contains("5-Level") ? "5-Level Milestone!" : "Free Coins")
+                    : "Interstitial Ad";
+            }
+
+            if (rewardedArtGroup != null)
+            {
+                rewardedArtGroup.SetActive(isRewarded);
+            }
+
+            if (completeButtonPlayIcon != null)
+            {
+                completeButtonPlayIcon.SetActive(isRewarded);
+            }
+
+            if (completeAdButtonImage != null)
+            {
+                completeAdButtonImage.color = isRewarded
+                    ? new Color(0.22f, 0.80f, 0.18f, 1f)
+                    : new Color(0.18f, 0.56f, 0.92f, 1f);
+            }
+
+            if (modalTitleLabel != null)
+            {
+                modalTitleLabel.gameObject.SetActive(!isRewarded);
+                modalTitleLabel.text = title;
+            }
+
+            if (modalUnitLabel != null)
+            {
+                modalUnitLabel.gameObject.SetActive(true);
+                modalUnitLabel.text = $"Test Unit: {adUnitId}";
+            }
+
             if (modalDescriptionLabel != null) modalDescriptionLabel.text = description;
             if (completeAdButtonLabel != null) completeAdButtonLabel.text = completeText;
 
@@ -159,12 +197,13 @@ namespace TileExplorer.UI
 
             if (skipAdButtonLabel != null)
             {
-                skipAdButtonLabel.text = "Close Early (No Reward)";
+                skipAdButtonLabel.text = isRewarded ? "Close Early (No Reward)" : "Close";
             }
 
             if (fullScreenModalRoot != null)
             {
                 fullScreenModalRoot.SetActive(true);
+                fullScreenModalRoot.transform.SetAsLastSibling();
             }
 
             return activeAdCompletion.Task;

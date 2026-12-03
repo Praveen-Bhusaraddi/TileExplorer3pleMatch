@@ -98,7 +98,7 @@ namespace TileExplorer.Monetization
                     productId = Coins1500Id,
                     title = "1,500 Coins",
                     description = "Explorer satchel of 1,500 coins",
-                    fallbackDisplayPrice = "INR 79",
+                    fallbackDisplayPrice = "₹199.00",
                     kind = StoreProductKind.CoinPack,
                     coinGrant = 1500
                 },
@@ -107,7 +107,7 @@ namespace TileExplorer.Monetization
                     productId = Coins4000Id,
                     title = "4,000 Coins",
                     description = "Royal chest of 4,000 coins",
-                    fallbackDisplayPrice = "INR 149",
+                    fallbackDisplayPrice = "₹399.00",
                     kind = StoreProductKind.CoinPack,
                     coinGrant = 4000
                 },
@@ -116,48 +116,57 @@ namespace TileExplorer.Monetization
                     productId = Coins10000Id,
                     title = "10,000 Coins",
                     description = "Grand vault of 10,000 coins",
-                    fallbackDisplayPrice = "INR 299",
+                    fallbackDisplayPrice = "₹799.00",
                     kind = StoreProductKind.CoinPack,
                     coinGrant = 10000
                 },
                 new StoreProductDefinition
                 {
                     productId = BoosterPackId,
-                    title = "Booster Bundle",
-                    description = "5 Hints, 5 Undos, 3 Shuffles, 2 Hammers + 250 Coins",
-                    fallbackDisplayPrice = "INR 49",
+                    title = "Super Bundle",
+                    description = "1,200 Coins, 3 Undos, 3 Wands, 3 Shuffles",
+                    fallbackDisplayPrice = "₹239.00",
                     kind = StoreProductKind.BoosterBundle,
-                    coinGrant = 250,
-                    hintsGrant = 5,
-                    undosGrant = 5,
+                    coinGrant = 1200,
+                    hintsGrant = 3,
+                    undosGrant = 3,
                     shufflesGrant = 3,
-                    hammersGrant = 2
+                    hammersGrant = 0
                 },
                 new StoreProductDefinition
                 {
                     productId = AdFreeLifetimeId,
-                    title = "Remove Forced Ads",
-                    description = "Permanent removal of forced interstitial & banner ads (optional rewarded ads stay available)",
-                    fallbackDisplayPrice = "INR 149",
-                    kind = StoreProductKind.RemoveAdsLifetime
+                    title = "Remove ADS",
+                    description = "Permanent removal of forced interstitial & banner ads + 300 Coins",
+                    fallbackDisplayPrice = "₹239.00",
+                    kind = StoreProductKind.RemoveAdsLifetime,
+                    coinGrant = 300
                 },
                 new StoreProductDefinition
                 {
                     productId = PremiumMonthlyId,
-                    title = "Tile Explorer Plus (Monthly)",
-                    description = "No forced ads, monthly subscriber bonus coins, store-managed auto-renewal",
-                    fallbackDisplayPrice = "INR 59/mo",
+                    title = "Mega Bundle",
+                    description = "3,000 Coins, 6 Undos, 6 Wands, 6 Shuffles",
+                    fallbackDisplayPrice = "₹479.00",
                     kind = StoreProductKind.SubscriptionMonthly,
-                    coinGrant = 200
+                    coinGrant = 3000,
+                    hintsGrant = 6,
+                    undosGrant = 6,
+                    shufflesGrant = 6,
+                    hammersGrant = 0
                 },
                 new StoreProductDefinition
                 {
                     productId = PremiumYearlyId,
-                    title = "Tile Explorer Plus (Annual)",
-                    description = "No forced ads, annual subscriber bonus coins, best value auto-renewal",
-                    fallbackDisplayPrice = "INR 399/yr",
+                    title = "Brilliance Bundle",
+                    description = "6,800 Coins, 12 Undos, 12 Wands, 12 Shuffles",
+                    fallbackDisplayPrice = "₹959.00",
                     kind = StoreProductKind.SubscriptionYearly,
-                    coinGrant = 500
+                    coinGrant = 6800,
+                    hintsGrant = 12,
+                    undosGrant = 12,
+                    shufflesGrant = 12,
+                    hammersGrant = 0
                 }
             };
         }

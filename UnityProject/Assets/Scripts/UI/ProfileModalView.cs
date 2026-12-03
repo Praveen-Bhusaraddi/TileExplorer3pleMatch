@@ -29,10 +29,13 @@ namespace TileExplorer.UI
         [SerializeField] private Button linkEmailButton;
         [SerializeField] private Button syncNowButton;
         [SerializeField] private Button signOutButton;
+        [SerializeField] private Button deleteAccountButton;
+        [SerializeField] private TMP_Text deleteAccountButtonLabel;
         [SerializeField] private Button closeButton;
 
         private CloudRuntimeCoordinator injectedCoordinator;
         private bool isBusy;
+        private bool confirmDeleteArmed;
 
         public event Action ProfileUpdated;
 
@@ -49,6 +52,7 @@ namespace TileExplorer.UI
             if (linkEmailButton != null) linkEmailButton.onClick.AddListener(HandleLinkEmailClicked);
             if (syncNowButton != null) syncNowButton.onClick.AddListener(HandleSyncNowClicked);
             if (signOutButton != null) signOutButton.onClick.AddListener(HandleSignOutClicked);
+            if (deleteAccountButton != null) deleteAccountButton.onClick.AddListener(HandleDeleteAccountClicked);
             if (closeButton != null) closeButton.onClick.AddListener(Hide);
 
             if (modalRoot != null)
@@ -66,6 +70,7 @@ namespace TileExplorer.UI
             if (linkEmailButton != null) linkEmailButton.onClick.RemoveAllListeners();
             if (syncNowButton != null) syncNowButton.onClick.RemoveAllListeners();
             if (signOutButton != null) signOutButton.onClick.RemoveAllListeners();
+            if (deleteAccountButton != null) deleteAccountButton.onClick.RemoveAllListeners();
             if (closeButton != null) closeButton.onClick.RemoveAllListeners();
         }
 
@@ -77,9 +82,11 @@ namespace TileExplorer.UI
 
         public void Show()
         {
+            confirmDeleteArmed = false;
             if (modalRoot != null)
             {
                 modalRoot.SetActive(true);
+                modalRoot.transform.SetAsLastSibling();
             }
 
             SetFeedback(string.Empty);
@@ -88,6 +95,7 @@ namespace TileExplorer.UI
 
         public void Hide()
         {
+            confirmDeleteArmed = false;
             RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
             if (modalRoot != null)
             {
@@ -139,7 +147,41 @@ namespace TileExplorer.UI
             if (signUpButton != null) signUpButton.gameObject.SetActive(!signedIn);
             if (linkEmailButton != null) linkEmailButton.gameObject.SetActive(isGuest);
             if (signOutButton != null) signOutButton.gameObject.SetActive(signedIn);
-            if (syncNowButton != null) syncNowButton.interactable = !isBusy;
+            if (syncNowButton != null)
+            {
+                syncNowButton.interactable = !isBusy;
+                RectTransform syncRect = syncNowButton.GetComponent<RectTransform>();
+                if (syncRect != null)
+                {
+                    syncRect.anchorMin = new Vector2(0.06f, signedIn ? 0.218f : 0.120f);
+                    syncRect.anchorMax = new Vector2(signedIn ? 0.485f : 0.94f, signedIn ? 0.296f : 0.205f);
+                    syncRect.offsetMin = Vector2.zero;
+                    syncRect.offsetMax = Vector2.zero;
+                }
+            }
+            if (signOutButton != null)
+            {
+                signOutButton.interactable = !isBusy;
+                RectTransform outRect = signOutButton.GetComponent<RectTransform>();
+                if (outRect != null && signedIn)
+                {
+                    outRect.anchorMin = new Vector2(0.515f, 0.218f);
+                    outRect.anchorMax = new Vector2(0.94f, 0.296f);
+                    outRect.offsetMin = Vector2.zero;
+                    outRect.offsetMax = Vector2.zero;
+                }
+            }
+            if (deleteAccountButton != null)
+            {
+                deleteAccountButton.gameObject.SetActive(signedIn);
+                deleteAccountButton.interactable = !isBusy;
+            }
+            if (deleteAccountButtonLabel != null)
+            {
+                deleteAccountButtonLabel.text = confirmDeleteArmed
+                    ? "Tap Again to Permanently Delete"
+                    : "Delete Cloud Account & Data";
+            }
             if (saveDisplayNameButton != null) saveDisplayNameButton.interactable = !isBusy;
         }
 
@@ -267,6 +309,7 @@ namespace TileExplorer.UI
         private async void HandleSignOutClicked()
         {
             if (isBusy) return;
+            confirmDeleteArmed = false;
             CloudRuntimeCoordinator coord = ActiveCoordinator;
             if (coord == null)
             {
@@ -277,6 +320,35 @@ namespace TileExplorer.UI
             SetBusy(true, "Signing out...");
             await coord.SignOutAsync();
             SetBusy(false, "Signed out. Local progress remains safe.");
+            RefreshView();
+            ProfileUpdated?.Invoke();
+        }
+
+        private async void HandleDeleteAccountClicked()
+        {
+            if (isBusy) return;
+            CloudRuntimeCoordinator coord = ActiveCoordinator;
+            if (coord == null)
+            {
+                SetFeedback("Cloud coordinator unavailable in standalone mode.");
+                return;
+            }
+
+            RuntimeServices.Audio.PlaySfx(AudioCueId.UiClick);
+            if (!confirmDeleteArmed)
+            {
+                confirmDeleteArmed = true;
+                SetFeedback("Tap Delete again to permanently erase your cloud account & data.");
+                RefreshView();
+                return;
+            }
+
+            confirmDeleteArmed = false;
+            SetBusy(true, "Deleting cloud account & data...");
+            AuthResult result = await coord.DeleteAccountAsync();
+            SetBusy(false, result.Success
+                ? "Cloud account and associated data permanently deleted."
+                : result.ErrorMessage);
             RefreshView();
             ProfileUpdated?.Invoke();
         }

@@ -214,6 +214,7 @@ namespace TileExplorer.Levels
         {
             string json = JsonUtility.ToJson(snapshot);
             saveJson?.Invoke(json);
+            LevelSessionBridge.NotifyProgressChanged();
         }
     }
 }

@@ -26,6 +26,7 @@ namespace TileExplorer.UI
         [SerializeField] private Image[] starIcons;
         [SerializeField] private Sprite goldStarSprite;
         [SerializeField] private Sprite dimStarSprite;
+        [SerializeField] private GameObject hardBadgeRoot;
 
         private int assignedLevelNumber;
         private Action<int> clickedCallback;
@@ -81,6 +82,11 @@ namespace TileExplorer.UI
             if (lockIconImage != null)
             {
                 lockIconImage.gameObject.SetActive(!isUnlocked);
+            }
+
+            if (hardBadgeRoot != null)
+            {
+                hardBadgeRoot.SetActive(isUnlocked && CuratedLevelPackBuilder.IsHardLevel(levelNumber));
             }
 
             if (starIcons != null && starIcons.Length > 0)

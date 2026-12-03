@@ -108,12 +108,47 @@ namespace TileExplorer.UI
         [SerializeField]
         private TMP_Text outcomeAdFeedbackLabel;
 
+        [Serializable]
+        public struct BoosterBadgeBinding
+        {
+            public TMP_Text valueLabel;
+            public GameObject coinIcon;
+            public Image background;
+        }
+
         [Header("Milestone 6 Visual Enhancements (Optional)")]
         [SerializeField]
         private TMP_Text coinsLabel;
 
         [SerializeField]
         private Button backButton;
+
+        [SerializeField]
+        private Button shopButton;
+
+        [SerializeField]
+        private Button coinsPillButton;
+
+        [SerializeField]
+        private GameObject hardLevelBannerRoot;
+
+        [SerializeField]
+        private TMP_Text statusToastLabel;
+
+        [SerializeField]
+        private BoosterBadgeBinding undoBadge;
+
+        [SerializeField]
+        private BoosterBadgeBinding hintBadge;
+
+        [SerializeField]
+        private BoosterBadgeBinding shuffleBadge;
+
+        [SerializeField]
+        private Button coinContinueButton;
+
+        [SerializeField]
+        private TMP_Text coinContinueLabel;
 
         [SerializeField]
         private GameObject outcomeStarsRowRoot;
@@ -127,6 +162,8 @@ namespace TileExplorer.UI
         [SerializeField]
         private Sprite dimStarSprite;
 
+        private bool currentLevelIsHard;
+
         public event Action HintClicked;
         public event Action UndoClicked;
         public event Action ShuffleClicked;
@@ -136,10 +173,12 @@ namespace TileExplorer.UI
         public event Action ResumeClicked;
         public event Action NextLevelClicked;
         public event Action LevelMapClicked;
+        public event Action ShopClicked;
         public event Action SoundToggleClicked;
         public event Action HapticsToggleClicked;
         public event Action RewardedBonusCoinsClicked;
         public event Action RewardedContinueClicked;
+        public event Action CoinContinueClicked;
 
         private void Awake()
         {
@@ -151,6 +190,8 @@ namespace TileExplorer.UI
             if (playAgainButton != null) playAgainButton.onClick.AddListener(() => RestartClicked?.Invoke());
             if (pauseButton != null) pauseButton.onClick.AddListener(() => PauseClicked?.Invoke());
             if (backButton != null) backButton.onClick.AddListener(() => LevelMapClicked?.Invoke());
+            if (shopButton != null) shopButton.onClick.AddListener(() => ShopClicked?.Invoke());
+            if (coinsPillButton != null) coinsPillButton.onClick.AddListener(() => ShopClicked?.Invoke());
             if (resumeButton != null) resumeButton.onClick.AddListener(() => ResumeClicked?.Invoke());
             if (pauseRestartButton != null) pauseRestartButton.onClick.AddListener(() => RestartClicked?.Invoke());
             if (pauseMapButton != null) pauseMapButton.onClick.AddListener(() => LevelMapClicked?.Invoke());
@@ -160,10 +201,12 @@ namespace TileExplorer.UI
             if (outcomeMapButton != null) outcomeMapButton.onClick.AddListener(() => LevelMapClicked?.Invoke());
             if (rewardedBonusCoinsButton != null) rewardedBonusCoinsButton.onClick.AddListener(() => RewardedBonusCoinsClicked?.Invoke());
             if (rewardedContinueButton != null) rewardedContinueButton.onClick.AddListener(() => RewardedContinueClicked?.Invoke());
+            if (coinContinueButton != null) coinContinueButton.onClick.AddListener(() => CoinContinueClicked?.Invoke());
 
             HideOutcome();
             HidePause();
             SetHammerTargetingMode(false);
+            ShowStatusToast(string.Empty);
         }
 
         private void OnDestroy()
@@ -176,6 +219,8 @@ namespace TileExplorer.UI
             if (playAgainButton != null) playAgainButton.onClick.RemoveAllListeners();
             if (pauseButton != null) pauseButton.onClick.RemoveAllListeners();
             if (backButton != null) backButton.onClick.RemoveAllListeners();
+            if (shopButton != null) shopButton.onClick.RemoveAllListeners();
+            if (coinsPillButton != null) coinsPillButton.onClick.RemoveAllListeners();
             if (resumeButton != null) resumeButton.onClick.RemoveAllListeners();
             if (pauseRestartButton != null) pauseRestartButton.onClick.RemoveAllListeners();
             if (pauseMapButton != null) pauseMapButton.onClick.RemoveAllListeners();
@@ -185,6 +230,7 @@ namespace TileExplorer.UI
             if (outcomeMapButton != null) outcomeMapButton.onClick.RemoveAllListeners();
             if (rewardedBonusCoinsButton != null) rewardedBonusCoinsButton.onClick.RemoveAllListeners();
             if (rewardedContinueButton != null) rewardedContinueButton.onClick.RemoveAllListeners();
+            if (coinContinueButton != null) coinContinueButton.onClick.RemoveAllListeners();
         }
 
         public void SetHeader(string title, int remainingBoardTiles, int moveCount)
@@ -206,6 +252,78 @@ namespace TileExplorer.UI
             {
                 coinsLabel.text = coins.ToString("N0");
             }
+        }
+
+        public void SetHardLevelBannerVisible(bool isHard)
+        {
+            currentLevelIsHard = isHard;
+            RefreshHardBannerVisibility();
+        }
+
+        public void ShowStatusToast(string message)
+        {
+            if (statusToastLabel == null) return;
+            bool visible = !string.IsNullOrEmpty(message);
+            statusToastLabel.gameObject.SetActive(visible);
+            if (visible)
+            {
+                statusToastLabel.text = message;
+            }
+        }
+
+        public void UpdateBoosterBadges(int undos, int undoCost, int hints, int hintCost, int shuffles, int shuffleCost)
+        {
+            ApplyBoosterBadge(undoBadge, undos, undoCost, new Color(0.95f, 0.22f, 0.35f, 1f));
+            ApplyBoosterBadge(hintBadge, hints, hintCost, new Color(0.95f, 0.22f, 0.35f, 1f));
+            ApplyBoosterBadge(shuffleBadge, shuffles, shuffleCost, new Color(0.95f, 0.22f, 0.35f, 1f));
+        }
+
+        private static void ApplyBoosterBadge(BoosterBadgeBinding badge, int count, int coinCost, Color countColor)
+        {
+            bool hasCharges = count > 0;
+            if (badge.coinIcon != null)
+            {
+                badge.coinIcon.SetActive(!hasCharges);
+            }
+
+            if (badge.valueLabel != null)
+            {
+                badge.valueLabel.text = hasCharges ? count.ToString() : coinCost.ToString();
+                RectTransform rt = badge.valueLabel.rectTransform;
+                if (hasCharges)
+                {
+                    rt.anchorMin = new Vector2(0.05f, 0.04f);
+                    rt.anchorMax = new Vector2(0.95f, 0.96f);
+                }
+                else
+                {
+                    rt.anchorMin = new Vector2(0.06f, 0.04f);
+                    rt.anchorMax = new Vector2(0.62f, 0.96f);
+                }
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+            }
+
+            if (badge.background != null)
+            {
+                badge.background.color = hasCharges ? countColor : new Color(0.10f, 0.15f, 0.25f, 0.95f);
+            }
+        }
+
+        private GameObject ResolveHardBanner()
+        {
+            if (hardLevelBannerRoot != null) return hardLevelBannerRoot;
+            Transform found = transform.Find("SafeAreaRoot/HardLevelBanner");
+            return found != null ? found.gameObject : null;
+        }
+
+        private void RefreshHardBannerVisibility()
+        {
+            GameObject banner = ResolveHardBanner();
+            if (banner == null) return;
+            bool pauseOpen = pauseOverlayRoot != null && pauseOverlayRoot.activeSelf;
+            bool outcomeOpen = outcomeOverlayRoot != null && outcomeOverlayRoot.activeSelf;
+            banner.SetActive(currentLevelIsHard && !pauseOpen && !outcomeOpen);
         }
 
         public void UpdateBoosterInteractability(bool canInteract, bool canUndo, bool canShuffle, bool canHammer)
@@ -234,7 +352,10 @@ namespace TileExplorer.UI
             if (pauseOverlayRoot != null)
             {
                 pauseOverlayRoot.SetActive(true);
+                pauseOverlayRoot.transform.SetAsLastSibling();
             }
+
+            RefreshHardBannerVisibility();
 
             if (pauseLevelLabel != null)
             {
@@ -263,6 +384,8 @@ namespace TileExplorer.UI
             {
                 pauseOverlayRoot.SetActive(false);
             }
+
+            RefreshHardBannerVisibility();
         }
 
         public void ShowOutcome(
@@ -272,7 +395,11 @@ namespace TileExplorer.UI
             int coinReward = 0,
             bool hasNextLevel = false,
             bool canContinueWithAd = false,
-            bool bonusCoinsAdAvailable = true)
+            bool bonusCoinsAdAvailable = true,
+            int streakBonusCoins = 0,
+            int piggyDeposit = 0,
+            bool canContinueWithCoins = false,
+            int coinContinueCost = 100)
         {
             SetHammerTargetingMode(false);
             HidePause();
@@ -280,7 +407,10 @@ namespace TileExplorer.UI
             if (outcomeOverlayRoot != null)
             {
                 outcomeOverlayRoot.SetActive(true);
+                outcomeOverlayRoot.transform.SetAsLastSibling();
             }
+
+            RefreshHardBannerVisibility();
 
             if (outcomeTitleLabel != null)
             {
@@ -326,11 +456,15 @@ namespace TileExplorer.UI
 
             if (outcomeRewardLabel != null)
             {
-                bool showReward = victory && coinReward > 0;
+                bool showReward = victory && (coinReward > 0 || streakBonusCoins > 0 || piggyDeposit > 0);
                 outcomeRewardLabel.gameObject.SetActive(showReward);
                 if (showReward)
                 {
-                    outcomeRewardLabel.text = $"+{coinReward} Coins";
+                    int totalCoins = coinReward + streakBonusCoins;
+                    string rewardText = $"+{totalCoins} Coins";
+                    if (streakBonusCoins > 0) rewardText += $" (X2 1st Try!)";
+                    if (piggyDeposit > 0) rewardText += $"  •  +{piggyDeposit} Piggy";
+                    outcomeRewardLabel.text = rewardText;
                 }
             }
 
@@ -354,6 +488,16 @@ namespace TileExplorer.UI
             {
                 rewardedContinueButton.gameObject.SetActive(!victory && canContinueWithAd);
                 rewardedContinueButton.interactable = true;
+            }
+
+            if (coinContinueButton != null)
+            {
+                coinContinueButton.gameObject.SetActive(!victory && canContinueWithCoins);
+                coinContinueButton.interactable = true;
+                if (coinContinueLabel != null)
+                {
+                    coinContinueLabel.text = $"Continue ({coinContinueCost} Coins)";
+                }
             }
 
             if (outcomeAdFeedbackLabel != null)
@@ -381,6 +525,8 @@ namespace TileExplorer.UI
             {
                 outcomeOverlayRoot.SetActive(false);
             }
+
+            RefreshHardBannerVisibility();
         }
     }
 }

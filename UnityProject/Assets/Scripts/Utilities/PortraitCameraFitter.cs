@@ -68,7 +68,9 @@ namespace TileExplorer.Utilities
                 return;
             }
 
-            float aspect = Screen.height > 0 ? Screen.width / (float)Screen.height : (9f / 16f);
+            float aspect = targetCamera.targetTexture != null && targetCamera.targetTexture.height > 0
+                ? targetCamera.targetTexture.width / (float)targetCamera.targetTexture.height
+                : (Screen.height > 0 ? Screen.width / (float)Screen.height : (9f / 16f));
             if (aspect <= 0.01f)
             {
                 return;

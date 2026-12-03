@@ -1,5 +1,6 @@
 using TileExplorer.Core;
 using TileExplorer.Levels;
+using TileExplorer.Monetization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -24,6 +25,7 @@ namespace TileExplorer.UI
         [SerializeField] private Button backButton;
         [SerializeField] private TMP_Text starsSummaryLabel;
         [SerializeField] private TMP_Text coinsSummaryLabel;
+        [SerializeField] private ScrollRect mapScrollRect;
         [SerializeField] private LevelNodeView[] levelNodes;
         [SerializeField] private PostcardSlotBinding[] postcardSlots;
 
@@ -40,10 +42,25 @@ namespace TileExplorer.UI
             }
         }
 
+        private void OnEnable()
+        {
+            LevelSessionBridge.ProgressChanged += RefreshMap;
+        }
+
+        private void OnDisable()
+        {
+            LevelSessionBridge.ProgressChanged -= RefreshMap;
+        }
+
         private void Start()
         {
             RuntimeServices.StateController.TryTransitionTo(GameState.LevelMap);
+            if (MonetizationCoordinator.Current != null)
+            {
+                MonetizationCoordinator.Current.RefreshBannerForScreen(true);
+            }
             RefreshMap();
+            ScrollToCurrentLevel();
         }
 
         private void OnDestroy()
@@ -92,6 +109,19 @@ namespace TileExplorer.UI
             }
 
             RefreshPostcardSlots(progress);
+        }
+
+        public void ScrollToCurrentLevel()
+        {
+            if (mapScrollRect == null) return;
+            int totalLevels = levelCatalog != null && levelCatalog.TotalLevels > 0
+                ? levelCatalog.TotalLevels
+                : CuratedLevelPackBuilder.TotalLevelCount;
+            int chapterCount = Mathf.Max(1, (totalLevels + 9) / 10);
+            int currentChapter = Mathf.Clamp((LevelSessionBridge.Progress.HighestUnlockedLevel - 1) / 10, 0, chapterCount - 1);
+            float normalizedY = chapterCount > 1 ? 1f - (currentChapter / (float)(chapterCount - 1)) : 1f;
+            Canvas.ForceUpdateCanvases();
+            mapScrollRect.verticalNormalizedPosition = Mathf.Clamp01(normalizedY);
         }
 
         private void RefreshPostcardSlots(ILevelProgressService progress)

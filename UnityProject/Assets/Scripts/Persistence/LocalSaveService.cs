@@ -14,6 +14,14 @@ namespace TileExplorer.Persistence
         int Shuffles { get; }
         int Hammers { get; }
         string DisplayName { get; }
+        bool MusicEnabled { get; }
+        bool NotificationsEnabled { get; }
+        bool ColorFriendlyMode { get; }
+        string LanguageCode { get; }
+        int PiggyBankCoins { get; }
+        int WinStreak { get; }
+        bool IsFirstTryBonusActive { get; }
+        int ClaimedStarChests { get; }
         int PendingOperationCount { get; }
         CloudSessionSnapshot CloudSession { get; }
         bool RemoveAdsEntitled { get; }
@@ -24,6 +32,22 @@ namespace TileExplorer.Persistence
         int LevelsCompletedSinceInterstitial { get; }
         string LastFullScreenAdUtc { get; }
         bool PrivacyConsentRecorded { get; }
+
+        void SetMusicEnabled(bool enabled);
+        void SetNotificationsEnabled(bool enabled);
+        void SetColorFriendlyMode(bool enabled);
+        void SetLanguageCode(string languageCode);
+        bool TryConsumeHint();
+        bool TryConsumeUndo();
+        bool TryConsumeShuffle();
+        bool TryConsumeHammer();
+        void DepositPiggyAndAdvanceStreak(int baseCoinReward, bool firstTrySuccess, out int bonusCoinsGranted, out int piggyDeposited);
+        void RecordLevelFailure();
+        bool TryClaimPiggyBank(out int claimedCoins);
+        bool CanClaimStarChest(out int requiredStars);
+        bool TryClaimStarChest(out int coinsGranted, out int boostGranted);
+        bool CanSpinWheelToday(DateTime utcNow);
+        bool TryRecordDailyWheelSpin(DateTime utcNow, int coinsGranted, int hintsGranted, int undosGranted, int shufflesGranted);
 
         void SetDisplayName(string name);
         void SetCloudSession(CloudSessionSnapshot session);
@@ -94,6 +118,14 @@ namespace TileExplorer.Persistence
         public string DisplayName => data.displayName;
         public bool AudioEnabled => data.audioEnabled;
         public bool HapticsEnabled => data.hapticsEnabled;
+        public bool MusicEnabled => data.musicEnabled;
+        public bool NotificationsEnabled => data.notificationsEnabled;
+        public bool ColorFriendlyMode => data.colorFriendlyMode;
+        public string LanguageCode => string.IsNullOrWhiteSpace(data.languageCode) ? "English" : data.languageCode;
+        public int PiggyBankCoins => data.piggyBankCoins;
+        public int WinStreak => data.winStreak;
+        public bool IsFirstTryBonusActive => data.currentLevelFailures == 0;
+        public int ClaimedStarChests => data.claimedStarChests;
         public int PendingOperationCount => data.pendingOperations.Count;
         public CloudSessionSnapshot CloudSession => data.cloudSession;
         public bool RemoveAdsEntitled => data.removeAdsEntitled;
@@ -212,6 +244,155 @@ namespace TileExplorer.Persistence
             data.hapticsEnabled = enabled;
             RuntimeServices.Haptics.SetHapticsEnabled(enabled);
             Persist();
+        }
+
+        public void SetMusicEnabled(bool enabled)
+        {
+            data.musicEnabled = enabled;
+            Persist();
+        }
+
+        public void SetNotificationsEnabled(bool enabled)
+        {
+            data.notificationsEnabled = enabled;
+            Persist();
+        }
+
+        public void SetColorFriendlyMode(bool enabled)
+        {
+            data.colorFriendlyMode = enabled;
+            Persist();
+        }
+
+        public void SetLanguageCode(string languageCode)
+        {
+            if (string.IsNullOrWhiteSpace(languageCode)) return;
+            data.languageCode = languageCode.Trim();
+            Persist();
+        }
+
+        public bool TryConsumeHint()
+        {
+            if (data.hints <= 0) return false;
+            data.hints--;
+            Persist();
+            return true;
+        }
+
+        public bool TryConsumeUndo()
+        {
+            if (data.undos <= 0) return false;
+            data.undos--;
+            Persist();
+            return true;
+        }
+
+        public bool TryConsumeShuffle()
+        {
+            if (data.shuffles <= 0) return false;
+            data.shuffles--;
+            Persist();
+            return true;
+        }
+
+        public bool TryConsumeHammer()
+        {
+            if (data.hammers <= 0) return false;
+            data.hammers--;
+            Persist();
+            return true;
+        }
+
+        public void DepositPiggyAndAdvanceStreak(int baseCoinReward, bool firstTrySuccess, out int bonusCoinsGranted, out int piggyDeposited)
+        {
+            bonusCoinsGranted = 0;
+            if (firstTrySuccess && data.currentLevelFailures == 0 && data.winStreak > 0)
+            {
+                bonusCoinsGranted = Math.Max(0, baseCoinReward);
+                data.coins += bonusCoinsGranted;
+            }
+
+            if (firstTrySuccess && data.currentLevelFailures == 0)
+            {
+                data.winStreak++;
+            }
+            else
+            {
+                data.winStreak = 1;
+            }
+
+            data.currentLevelFailures = 0;
+
+            int depositWanted = Math.Max(10, Math.Max(0, baseCoinReward) / 2);
+            int before = data.piggyBankCoins;
+            data.piggyBankCoins = Math.Min(500, before + depositWanted);
+            piggyDeposited = data.piggyBankCoins - before;
+            Persist();
+        }
+
+        public void RecordLevelFailure()
+        {
+            data.winStreak = 0;
+            data.currentLevelFailures++;
+            Persist();
+        }
+
+        public bool TryClaimPiggyBank(out int claimedCoins)
+        {
+            if (data.piggyBankCoins < 100)
+            {
+                claimedCoins = 0;
+                return false;
+            }
+
+            claimedCoins = data.piggyBankCoins;
+            data.coins += claimedCoins;
+            data.piggyBankCoins = 0;
+            Persist();
+            return true;
+        }
+
+        public bool CanClaimStarChest(out int requiredStars)
+        {
+            requiredStars = (data.claimedStarChests + 1) * 15;
+            return GetTotalStars() >= requiredStars;
+        }
+
+        public bool TryClaimStarChest(out int coinsGranted, out int boostGranted)
+        {
+            if (!CanClaimStarChest(out _))
+            {
+                coinsGranted = 0;
+                boostGranted = 0;
+                return false;
+            }
+
+            data.claimedStarChests++;
+            coinsGranted = 100;
+            boostGranted = 1;
+            data.coins += coinsGranted;
+            data.undos += 1;
+            data.hints += 1;
+            data.shuffles += 1;
+            Persist();
+            return true;
+        }
+
+        public bool CanSpinWheelToday(DateTime utcNow)
+        {
+            string todayKey = utcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            return !string.Equals(data.lastWheelSpinUtcDate, todayKey, StringComparison.Ordinal);
+        }
+
+        public bool TryRecordDailyWheelSpin(DateTime utcNow, int coinsGranted, int hintsGranted, int undosGranted, int shufflesGranted)
+        {
+            data.lastWheelSpinUtcDate = utcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            data.coins += Math.Max(0, coinsGranted);
+            data.hints += Math.Max(0, hintsGranted);
+            data.undos += Math.Max(0, undosGranted);
+            data.shuffles += Math.Max(0, shufflesGranted);
+            Persist();
+            return true;
         }
 
         public void ResetProgress()
@@ -600,6 +781,7 @@ namespace TileExplorer.Persistence
         {
             data.schemaVersion = VersionedSaveData.CurrentSchemaVersion;
             saveV2Json?.Invoke(JsonUtility.ToJson(data));
+            LevelSessionBridge.NotifyProgressChanged();
         }
     }
 }

@@ -275,6 +275,26 @@ namespace TileExplorer.Tests.EditMode
                 Assert.That(save.DisplayName, Is.EqualTo("MasterExplorer"));
                 Assert.That(analytics.PendingEvents.Count, Is.EqualTo(0));
                 Assert.That(reconnectSync.SyncedAnalyticsCount, Is.EqualTo(1));
+
+                // 6. Account deletion calls Edge Function with Bearer JWT and clears session + local progress
+                transport.Responder = req =>
+                {
+                    if (req.Url.EndsWith("/functions/v1/delete-account"))
+                    {
+                        return new HttpResponseData(200, false, "{\"deleted\":true,\"userId\":\"user-123\"}", string.Empty);
+                    }
+
+                    return new HttpResponseData(404, false, "{}", string.Empty);
+                };
+
+                AuthResult deleteResult = await auth.DeleteAccountAsync();
+                Assert.That(deleteResult.Success, Is.True);
+                Assert.That(auth.IsSignedIn, Is.False);
+                Assert.That(save.CloudSession.HasSession, Is.False);
+                Assert.That(save.HighestUnlockedLevel, Is.EqualTo(1));
+                Assert.That(save.DisplayName, Is.EqualTo("Explorer"));
+                RecordedRequest deleteReq = transport.Requests[transport.Requests.Count - 1];
+                Assert.That(deleteReq.Headers["Authorization"], Is.EqualTo("Bearer jwt-guest-1"));
             }
             finally
             {

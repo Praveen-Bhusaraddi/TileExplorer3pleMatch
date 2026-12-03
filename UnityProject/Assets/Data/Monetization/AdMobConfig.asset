@@ -21,8 +21,8 @@ MonoBehaviour:
   iosBannerUnitId: ca-app-pub-3940256099942544/2934735716
   iosInterstitialUnitId: ca-app-pub-3940256099942544/4411468910
   iosRewardedUnitId: ca-app-pub-3940256099942544/1712485313
-  minimumLevelForInterstitial: 2
-  interstitialIntervalLevels: 3
-  postFullScreenAdCooldownSeconds: 60
+  minimumLevelForInterstitial: 1
+  interstitialIntervalLevels: 1
+  postFullScreenAdCooldownSeconds: 0
   rewardedCoinsAmount: 50
   showHomeShopBanner: 1

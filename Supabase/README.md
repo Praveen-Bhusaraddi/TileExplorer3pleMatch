@@ -15,6 +15,7 @@ API URL: `https://nhyxxhqylcixbiewwxte.supabase.co`
   - `sync-progress`
   - `verify-purchase`
   - `entitlements`
+  - `delete-account`
 - `tests/rls_and_security_verification.sql` — Rolled-back transaction verification for RLS isolation, idempotency, over-balance spend prevention, daily reward claim uniqueness, and monotonic offline sync.
 
 ## Completing Dashboard Auth & Edge Function Deployment

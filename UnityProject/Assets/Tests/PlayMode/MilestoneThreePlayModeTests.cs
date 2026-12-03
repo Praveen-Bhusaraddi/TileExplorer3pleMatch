@@ -55,7 +55,7 @@ namespace TileExplorer.Tests.PlayMode
 
             LevelMapController map = Object.FindFirstObjectByType<LevelMapController>();
             Assert.That(map, Is.Not.Null);
-            Assert.That(Object.FindObjectsByType<LevelNodeView>(FindObjectsSortMode.None).Length, Is.EqualTo(30));
+            Assert.That(Object.FindObjectsByType<LevelNodeView>(FindObjectsSortMode.None).Length, Is.EqualTo(CuratedLevelPackBuilder.TotalLevelCount));
 
             // 3. Load Gameplay on Level 1 and solve cleanly using LevelValidator solution
             LevelSessionBridge.SelectLevelForPlay(1, LevelSessionBridge.ActiveCatalog);

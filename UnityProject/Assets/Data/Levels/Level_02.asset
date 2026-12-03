@@ -16,55 +16,67 @@ MonoBehaviour:
   levelId: level_02
   displayName: Twin Columns
   stage: 0
-  targetMovesForThreeStars: 12
-  targetMovesForTwoStars: 16
+  targetMovesForThreeStars: 15
+  targetMovesForTwoStars: 19
   coinReward: 29
   placements:
   - layer: 0
-    gridX: -4
+    gridX: -3
     gridY: 2
-    tileTypeId: 0
+    tileTypeId: 7
   - layer: 0
-    gridX: -2
-    gridY: 2
-    tileTypeId: 5
-  - layer: 0
-    gridX: 2
-    gridY: 2
-    tileTypeId: 15
-  - layer: 0
-    gridX: 4
+    gridX: -1
     gridY: 2
     tileTypeId: 17
   - layer: 0
-    gridX: -4
+    gridX: 1
+    gridY: 2
+    tileTypeId: 5
+  - layer: 0
+    gridX: 3
+    gridY: 2
+    tileTypeId: 2
+  - layer: 0
+    gridX: -3
+    gridY: 0
+    tileTypeId: 5
+  - layer: 0
+    gridX: -1
+    gridY: 0
+    tileTypeId: 2
+  - layer: 0
+    gridX: 1
+    gridY: 0
+    tileTypeId: 2
+  - layer: 0
+    gridX: 3
     gridY: 0
     tileTypeId: 17
   - layer: 0
-    gridX: -2
-    gridY: 0
-    tileTypeId: 15
+    gridX: -3
+    gridY: -2
+    tileTypeId: 7
   - layer: 0
-    gridX: 2
-    gridY: 0
-    tileTypeId: 15
+    gridX: -1
+    gridY: -2
+    tileTypeId: 7
   - layer: 0
-    gridX: 4
-    gridY: 0
+    gridX: 1
+    gridY: -2
     tileTypeId: 17
   - layer: 0
-    gridX: -4
+    gridX: 3
     gridY: -2
-    tileTypeId: 0
-  - layer: 0
+    tileTypeId: 17
+  - layer: 1
     gridX: -2
-    gridY: -2
+    gridY: 0
     tileTypeId: 5
-  - layer: 0
+  - layer: 1
+    gridX: 0
+    gridY: 0
+    tileTypeId: 17
+  - layer: 1
     gridX: 2
-    gridY: -2
-    tileTypeId: 0
-  - layer: 0
-    gridX: 4
-    gridY: -2
-    tileTypeId: 5
+    gridY: 0
+    tileTypeId: 17

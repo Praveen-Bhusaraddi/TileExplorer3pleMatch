@@ -253,9 +253,9 @@ namespace TileExplorer.Editor
             return existing;
         }
 
-        private static TestAdOverlayView EnsureTestAdOverlayObject()
+        public static TestAdOverlayView EnsureTestAdOverlayObject()
         {
-            TestAdOverlayView existing = Object.FindFirstObjectByType<TestAdOverlayView>();
+            TestAdOverlayView existing = Object.FindFirstObjectByType<TestAdOverlayView>(FindObjectsInactive.Include);
             if (existing != null)
             {
                 return existing;

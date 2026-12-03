@@ -9,8 +9,10 @@ namespace TileExplorer.Economy
         int Coins { get; }
         bool CanAfford(int amount);
         int GetBoosterPrice(BoosterType boosterType);
+        int GetBoosterCount(BoosterType boosterType);
         bool TrySpendForBooster(BoosterType boosterType, out string idempotencyKey);
         bool TryBuyBoosterRefill(BoosterType boosterType, out string idempotencyKey);
+        bool TryConsumeOrBuyBooster(BoosterType boosterType, out bool spentCoins, out int coinCost);
     }
 
     /// <summary>
@@ -49,6 +51,48 @@ namespace TileExplorer.Economy
                 BoosterType.Hammer => 125,
                 _ => 50
             };
+        }
+
+        public int GetBoosterCount(BoosterType boosterType)
+        {
+            return boosterType switch
+            {
+                BoosterType.Hint => saveService.Hints,
+                BoosterType.Undo => saveService.Undos,
+                BoosterType.Shuffle => saveService.Shuffles,
+                BoosterType.Hammer => saveService.Hammers,
+                _ => 0
+            };
+        }
+
+        public bool TryConsumeOrBuyBooster(BoosterType boosterType, out bool spentCoins, out int coinCost)
+        {
+            spentCoins = false;
+            coinCost = 0;
+
+            bool consumedInventory = boosterType switch
+            {
+                BoosterType.Hint => saveService.TryConsumeHint(),
+                BoosterType.Undo => saveService.TryConsumeUndo(),
+                BoosterType.Shuffle => saveService.TryConsumeShuffle(),
+                BoosterType.Hammer => saveService.TryConsumeHammer(),
+                _ => false
+            };
+
+            if (consumedInventory)
+            {
+                return true;
+            }
+
+            int price = GetBoosterPrice(boosterType);
+            if (!saveService.TrySpendCoinsLocally(price, $"booster_use_{boosterType.ToString().ToLowerInvariant()}", out _))
+            {
+                return false;
+            }
+
+            spentCoins = true;
+            coinCost = price;
+            return true;
         }
 
         public bool TrySpendForBooster(BoosterType boosterType, out string idempotencyKey)

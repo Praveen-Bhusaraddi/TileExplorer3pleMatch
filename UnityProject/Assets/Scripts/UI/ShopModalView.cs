@@ -46,11 +46,21 @@ namespace TileExplorer.UI
         [SerializeField] private ShopProductButtonBinding[] productButtons;
         [SerializeField] private Button restorePurchasesButton;
         [SerializeField] private Button closeButton;
+        [SerializeField] private Button secondaryCloseButton;
+
+        [Header("Milestone 6 Resource Bar & Toast")]
+        [SerializeField] private TMP_Text resourceCoinsLabel;
+        [SerializeField] private TMP_Text resourceUndosLabel;
+        [SerializeField] private TMP_Text resourceHintsLabel;
+        [SerializeField] private TMP_Text resourceShufflesLabel;
 
         private MonetizationCoordinator injectedMonetization;
         private bool isBusy;
 
+        public bool IsOpen => modalRoot != null && modalRoot.activeSelf;
+
         public event Action ShopUpdated;
+        public event Action ShopClosed;
 
         private MonetizationCoordinator ActiveMonetization =>
             injectedMonetization != null ? injectedMonetization : MonetizationCoordinator.Current;
@@ -64,6 +74,7 @@ namespace TileExplorer.UI
             if (buyHammerButton != null) buyHammerButton.onClick.AddListener(() => HandleBuyBoosterClicked(BoosterType.Hammer));
             if (restorePurchasesButton != null) restorePurchasesButton.onClick.AddListener(HandleRestoreClicked);
             if (closeButton != null) closeButton.onClick.AddListener(Hide);
+            if (secondaryCloseButton != null) secondaryCloseButton.onClick.AddListener(Hide);
 
             if (productButtons != null)
             {
@@ -83,6 +94,16 @@ namespace TileExplorer.UI
             }
         }
 
+        private void OnEnable()
+        {
+            LevelSessionBridge.ProgressChanged += RefreshView;
+        }
+
+        private void OnDisable()
+        {
+            LevelSessionBridge.ProgressChanged -= RefreshView;
+        }
+
         private void OnDestroy()
         {
             if (watchRewardedAdButton != null) watchRewardedAdButton.onClick.RemoveAllListeners();
@@ -92,6 +113,7 @@ namespace TileExplorer.UI
             if (buyHammerButton != null) buyHammerButton.onClick.RemoveAllListeners();
             if (restorePurchasesButton != null) restorePurchasesButton.onClick.RemoveAllListeners();
             if (closeButton != null) closeButton.onClick.RemoveAllListeners();
+            if (secondaryCloseButton != null) secondaryCloseButton.onClick.RemoveAllListeners();
 
             if (productButtons != null)
             {
@@ -116,6 +138,7 @@ namespace TileExplorer.UI
             if (modalRoot != null)
             {
                 modalRoot.SetActive(true);
+                modalRoot.transform.SetAsLastSibling();
             }
 
             RuntimeServices.Analytics?.TrackEvent(AnalyticsEventNames.ShopOpened, new Dictionary<string, string>
@@ -134,6 +157,8 @@ namespace TileExplorer.UI
             {
                 modalRoot.SetActive(false);
             }
+
+            ShopClosed?.Invoke();
         }
 
         public void RefreshView()
@@ -144,6 +169,11 @@ namespace TileExplorer.UI
             int undos = save != null ? save.Undos : 0;
             int shuffles = save != null ? save.Shuffles : 0;
             int hammers = save != null ? save.Hammers : 0;
+
+            if (resourceCoinsLabel != null) resourceCoinsLabel.text = coins.ToString("N0");
+            if (resourceUndosLabel != null) resourceUndosLabel.text = undos.ToString();
+            if (resourceHintsLabel != null) resourceHintsLabel.text = hints.ToString();
+            if (resourceShufflesLabel != null) resourceShufflesLabel.text = shuffles.ToString();
 
             if (balancesLabel != null)
             {

@@ -16,67 +16,115 @@ MonoBehaviour:
   levelId: level_04
   displayName: Double Deck
   stage: 0
-  targetMovesForThreeStars: 15
-  targetMovesForTwoStars: 19
+  targetMovesForThreeStars: 27
+  targetMovesForTwoStars: 31
   coinReward: 33
   placements:
   - layer: 0
     gridX: -3
-    gridY: 2
-    tileTypeId: 6
+    gridY: 3
+    tileTypeId: 17
   - layer: 0
     gridX: -1
-    gridY: 2
-    tileTypeId: 6
+    gridY: 3
+    tileTypeId: 17
   - layer: 0
     gridX: 1
-    gridY: 2
-    tileTypeId: 16
+    gridY: 3
+    tileTypeId: 5
   - layer: 0
     gridX: 3
-    gridY: 2
-    tileTypeId: 14
+    gridY: 3
+    tileTypeId: 6
   - layer: 0
     gridX: -3
-    gridY: 0
-    tileTypeId: 8
+    gridY: 1
+    tileTypeId: 14
   - layer: 0
     gridX: -1
-    gridY: 0
-    tileTypeId: 16
+    gridY: 1
+    tileTypeId: 17
   - layer: 0
     gridX: 1
-    gridY: 0
-    tileTypeId: 6
+    gridY: 1
+    tileTypeId: 7
   - layer: 0
     gridX: 3
-    gridY: 0
-    tileTypeId: 0
+    gridY: 1
+    tileTypeId: 17
   - layer: 0
     gridX: -3
-    gridY: -2
-    tileTypeId: 16
+    gridY: -1
+    tileTypeId: 14
   - layer: 0
     gridX: -1
-    gridY: -2
-    tileTypeId: 8
+    gridY: -1
+    tileTypeId: 17
   - layer: 0
     gridX: 1
-    gridY: -2
+    gridY: -1
     tileTypeId: 14
   - layer: 0
     gridX: 3
-    gridY: -2
-    tileTypeId: 0
+    gridY: -1
+    tileTypeId: 7
+  - layer: 0
+    gridX: -3
+    gridY: -3
+    tileTypeId: 6
+  - layer: 0
+    gridX: -1
+    gridY: -3
+    tileTypeId: 5
+  - layer: 0
+    gridX: 1
+    gridY: -3
+    tileTypeId: 5
+  - layer: 0
+    gridX: 3
+    gridY: -3
+    tileTypeId: 7
   - layer: 1
     gridX: -2
-    gridY: -1
-    tileTypeId: 0
-  - layer: 1
-    gridX: 2
-    gridY: -1
-    tileTypeId: 14
+    gridY: 2
+    tileTypeId: 15
   - layer: 1
     gridX: 0
     gridY: 2
-    tileTypeId: 8
+    tileTypeId: 15
+  - layer: 1
+    gridX: 2
+    gridY: 2
+    tileTypeId: 7
+  - layer: 1
+    gridX: -2
+    gridY: 0
+    tileTypeId: 17
+  - layer: 1
+    gridX: 0
+    gridY: 0
+    tileTypeId: 9
+  - layer: 1
+    gridX: 2
+    gridY: 0
+    tileTypeId: 9
+  - layer: 1
+    gridX: -2
+    gridY: -2
+    tileTypeId: 7
+  - layer: 1
+    gridX: 0
+    gridY: -2
+    tileTypeId: 6
+  - layer: 1
+    gridX: 2
+    gridY: -2
+    tileTypeId: 15
+  - layer: 2
+    gridX: -1
+    gridY: 0
+    tileTypeId: 9
+  - layer: 2
+    gridX: 1
+    gridY: 0
+    tileTypeId: 7

@@ -16,103 +16,199 @@ MonoBehaviour:
   levelId: level_09
   displayName: Terrace Steps
   stage: 0
-  targetMovesForThreeStars: 24
-  targetMovesForTwoStars: 28
+  targetMovesForThreeStars: 48
+  targetMovesForTwoStars: 52
   coinReward: 43
   placements:
   - layer: 0
-    gridX: -3
+    gridX: -4
     gridY: 3
-    tileTypeId: 17
+    tileTypeId: 3
   - layer: 0
-    gridX: -1
+    gridX: -2
     gridY: 3
-    tileTypeId: 9
+    tileTypeId: 2
   - layer: 0
-    gridX: 1
+    gridX: 0
+    gridY: 3
+    tileTypeId: 2
+  - layer: 0
+    gridX: 2
     gridY: 3
     tileTypeId: 10
   - layer: 0
-    gridX: 3
+    gridX: 4
     gridY: 3
-    tileTypeId: 17
+    tileTypeId: 15
   - layer: 0
-    gridX: -3
+    gridX: -4
     gridY: 1
     tileTypeId: 0
   - layer: 0
-    gridX: -1
-    gridY: 1
-    tileTypeId: 14
-  - layer: 0
-    gridX: 1
-    gridY: 1
-    tileTypeId: 2
-  - layer: 0
-    gridX: 3
-    gridY: 1
-    tileTypeId: 4
-  - layer: 0
-    gridX: -3
-    gridY: -1
-    tileTypeId: 0
-  - layer: 0
-    gridX: -1
-    gridY: -1
-    tileTypeId: 4
-  - layer: 0
-    gridX: 1
-    gridY: -1
-    tileTypeId: 4
-  - layer: 0
-    gridX: 3
-    gridY: -1
-    tileTypeId: 2
-  - layer: 0
-    gridX: -3
-    gridY: -3
-    tileTypeId: 5
-  - layer: 0
-    gridX: -1
-    gridY: -3
-    tileTypeId: 10
-  - layer: 0
-    gridX: 1
-    gridY: -3
-    tileTypeId: 0
-  - layer: 0
-    gridX: 3
-    gridY: -3
-    tileTypeId: 5
-  - layer: 1
     gridX: -2
     gridY: 1
-    tileTypeId: 10
-  - layer: 1
+    tileTypeId: 7
+  - layer: 0
     gridX: 0
     gridY: 1
-    tileTypeId: 9
-  - layer: 1
+    tileTypeId: 0
+  - layer: 0
     gridX: 2
     gridY: 1
-    tileTypeId: 2
-  - layer: 1
+    tileTypeId: 13
+  - layer: 0
+    gridX: 4
+    gridY: 1
+    tileTypeId: 13
+  - layer: 0
+    gridX: -4
+    gridY: -1
+    tileTypeId: 9
+  - layer: 0
     gridX: -2
     gridY: -1
-    tileTypeId: 5
-  - layer: 1
+    tileTypeId: 9
+  - layer: 0
     gridX: 0
     gridY: -1
-    tileTypeId: 9
-  - layer: 1
+    tileTypeId: 5
+  - layer: 0
     gridX: 2
     gridY: -1
-    tileTypeId: 14
-  - layer: 2
+    tileTypeId: 2
+  - layer: 0
+    gridX: 4
+    gridY: -1
+    tileTypeId: 5
+  - layer: 0
+    gridX: -4
+    gridY: -3
+    tileTypeId: 13
+  - layer: 0
+    gridX: -2
+    gridY: -3
+    tileTypeId: 0
+  - layer: 0
+    gridX: 0
+    gridY: -3
+    tileTypeId: 10
+  - layer: 0
+    gridX: 2
+    gridY: -3
+    tileTypeId: 10
+  - layer: 0
+    gridX: 4
+    gridY: -3
+    tileTypeId: 5
+  - layer: 1
+    gridX: -3
+    gridY: 2
+    tileTypeId: 16
+  - layer: 1
+    gridX: -1
+    gridY: 2
+    tileTypeId: 16
+  - layer: 1
+    gridX: 1
+    gridY: 2
+    tileTypeId: 0
+  - layer: 1
+    gridX: 3
+    gridY: 2
+    tileTypeId: 15
+  - layer: 1
+    gridX: -3
+    gridY: 0
+    tileTypeId: 7
+  - layer: 1
     gridX: -1
     gridY: 0
-    tileTypeId: 17
-  - layer: 2
+    tileTypeId: 8
+  - layer: 1
     gridX: 1
     gridY: 0
-    tileTypeId: 14
+    tileTypeId: 8
+  - layer: 1
+    gridX: 3
+    gridY: 0
+    tileTypeId: 7
+  - layer: 1
+    gridX: -3
+    gridY: -2
+    tileTypeId: 8
+  - layer: 1
+    gridX: -1
+    gridY: -2
+    tileTypeId: 13
+  - layer: 1
+    gridX: 1
+    gridY: -2
+    tileTypeId: 3
+  - layer: 1
+    gridX: 3
+    gridY: -2
+    tileTypeId: 0
+  - layer: 2
+    gridX: -2
+    gridY: 2
+    tileTypeId: 13
+  - layer: 2
+    gridX: 0
+    gridY: 2
+    tileTypeId: 11
+  - layer: 2
+    gridX: 2
+    gridY: 2
+    tileTypeId: 3
+  - layer: 2
+    gridX: -2
+    gridY: 0
+    tileTypeId: 11
+  - layer: 2
+    gridX: 0
+    gridY: 0
+    tileTypeId: 15
+  - layer: 2
+    gridX: 2
+    gridY: 0
+    tileTypeId: 15
+  - layer: 2
+    gridX: -2
+    gridY: -2
+    tileTypeId: 12
+  - layer: 2
+    gridX: 0
+    gridY: -2
+    tileTypeId: 12
+  - layer: 2
+    gridX: 2
+    gridY: -2
+    tileTypeId: 16
+  - layer: 3
+    gridX: -1
+    gridY: 1
+    tileTypeId: 0
+  - layer: 3
+    gridX: 1
+    gridY: 1
+    tileTypeId: 11
+  - layer: 3
+    gridX: -1
+    gridY: -1
+    tileTypeId: 9
+  - layer: 3
+    gridX: 1
+    gridY: -1
+    tileTypeId: 15
+  - layer: 3
+    gridX: -3
+    gridY: 0
+    tileTypeId: 15
+  - layer: 3
+    gridX: 3
+    gridY: 0
+    tileTypeId: 13
+  - layer: 4
+    gridX: 0
+    gridY: 0
+    tileTypeId: 12

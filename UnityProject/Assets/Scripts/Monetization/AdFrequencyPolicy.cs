@@ -39,7 +39,7 @@ namespace TileExplorer.Monetization
                 return new InterstitialDecision(false, 0, "ad_free_entitled");
             }
 
-            if (completedLevelNumber < Math.Max(2, minLevel))
+            if (completedLevelNumber < Math.Max(1, minLevel))
             {
                 return new InterstitialDecision(false, 0, "before_first_interstitial_level");
             }

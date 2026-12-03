@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 
 namespace TileExplorer.Tiles
@@ -44,7 +45,15 @@ namespace TileExplorer.Tiles
         private bool isInTray;
         private bool isHinted;
         private bool isHammerCandidate;
+        private bool colorFriendlyEnabled;
         private float pulseClock;
+        private TextMeshPro colorBlindBadge;
+
+        private static readonly string[] ColorFriendlyCodes =
+        {
+            "A", "B", "C", "D", "E", "F", "G", "H", "I",
+            "J", "K", "L", "M", "N", "O", "P", "Q", "R"
+        };
 
         private enum AnimationMode
         {
@@ -168,6 +177,13 @@ namespace TileExplorer.Tiles
             }
         }
 
+        public void SetColorFriendlyMode(bool enabled)
+        {
+            colorFriendlyEnabled = enabled;
+            RefreshColorBlindBadge();
+            RefreshAppearance();
+        }
+
         public void SetHammerCandidate(bool active)
         {
             isHammerCandidate = active && !isInTray && isAccessible;
@@ -186,6 +202,16 @@ namespace TileExplorer.Tiles
             float arcHeight,
             Action onComplete = null)
         {
+            if (duration <= 0.001f)
+            {
+                activeAnimation = AnimationMode.None;
+                transform.position = worldPosition;
+                transform.rotation = worldRotation;
+                transform.localScale = worldScale;
+                onComplete?.Invoke();
+                return;
+            }
+
             activeAnimation = AnimationMode.Move;
             animElapsed = 0f;
             animDuration = Mathf.Max(0.02f, duration);
@@ -229,6 +255,10 @@ namespace TileExplorer.Tiles
             isAccessible = true;
             InstanceId = -1;
             TypeId = -1;
+            if (colorBlindBadge != null)
+            {
+                colorBlindBadge.gameObject.SetActive(false);
+            }
             if (visualRoot != null)
             {
                 visualRoot.localPosition = Vector3.zero;
@@ -350,6 +380,43 @@ namespace TileExplorer.Tiles
             {
                 dropShadowRenderer.enabled = !isInTray;
             }
+
+            RefreshColorBlindBadge();
+        }
+
+        private void RefreshColorBlindBadge()
+        {
+            if (!colorFriendlyEnabled)
+            {
+                if (colorBlindBadge != null)
+                {
+                    colorBlindBadge.gameObject.SetActive(false);
+                }
+                return;
+            }
+
+            if (colorBlindBadge == null)
+            {
+                Transform host = visualRoot != null ? visualRoot : transform;
+                var badgeGo = new GameObject("ColorFriendlyCode");
+                badgeGo.transform.SetParent(host, false);
+                badgeGo.transform.localPosition = new Vector3(-0.33f, 0.165f, 0.34f);
+                badgeGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                badgeGo.transform.localScale = Vector3.one;
+
+                colorBlindBadge = badgeGo.AddComponent<TextMeshPro>();
+                colorBlindBadge.alignment = TextAlignmentOptions.TopLeft;
+                colorBlindBadge.fontSize = 2.1f;
+                colorBlindBadge.fontStyle = FontStyles.Bold;
+                colorBlindBadge.rectTransform.sizeDelta = new Vector2(0.45f, 0.30f);
+                colorBlindBadge.sortingOrder = 10;
+            }
+
+            int idx = Mathf.Clamp(TypeId, 0, ColorFriendlyCodes.Length - 1);
+            colorBlindBadge.text = ColorFriendlyCodes[idx];
+            bool bright = isInTray || isAccessible;
+            colorBlindBadge.color = bright ? new Color(0.08f, 0.14f, 0.28f, 0.95f) : new Color(0.24f, 0.28f, 0.36f, 0.72f);
+            colorBlindBadge.gameObject.SetActive(true);
         }
     }
 }
